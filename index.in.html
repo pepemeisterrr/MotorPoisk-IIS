@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МоторПоиск · Приём автомобиля</title>
+<style>
+:root{--ink:#172933;--dim:#516472;--green:#00695e;--line:#d5dfe1;--light:#edf6f3;--paper:#f3f6f7;--orange:#904313}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.48 'Segoe UI',Arial,sans-serif;background:white;color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+button,summary,a{cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;padding:0;text-align:left}
+button,a{color:var(--green);font-weight:600}
+a{text-underline-offset:3px}
+button:hover,a:hover,summary:hover{color:#003a34;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #5aaea3;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:clamp(25px,2.2vw,32px);line-height:1.16;font-weight:650;letter-spacing:-.7px}
+h3{font-size:19px;line-height:1.28;font-weight:650}
+.wrap{width:min(1160px,92%);margin:auto}
+header{background:#162e39;color:#fff}
+nav,.row,.logo,.meta{display:flex;align-items:center;gap:14px}
+nav{height:60px}
+.logo{gap:0;letter-spacing:-.7px;font-size:23px;font-weight:700;font-style:italic;line-height:1}
+.logo em{color:#81dbbe;font-style:inherit}
+nav span{padding-left:22px;border-left:1px solid #53656e;margin-left:10px;color:#e3eaed;font-size:15px}
+nav button{margin-left:auto;color:white;display:flex;gap:10px;align-items:center;font-size:15px}
+nav button:hover{color:white}
+nav b{font:600 15px Consolas,monospace;color:#93e5c7}
+main{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);align-items:start;gap:5%;padding:32px 0}
+form{min-width:0;background:var(--paper);padding:26px 30px;border-radius:6px}
+.sub{margin:9px 0 23px;color:var(--dim);font-size:15px}
+.row{justify-content:space-between}
+label{display:block;font-weight:600;margin-bottom:8px}
+small,.small,.muted,.meta,footer{font-size:14px;color:var(--dim);font-weight:400}
+input,textarea{display:block;border:1px solid #a6b6bd;border-radius:4px;width:100%;padding:11px 13px;background:white}
+textarea{resize:vertical;min-height:84px;line-height:1.45;font-size:17px}
+::placeholder{color:#687775;opacity:1}
+input:focus,textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:transparent}
+#code{font:18px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.5px}
+#code::placeholder{text-transform:none;letter-spacing:normal;font:16px 'Segoe UI',Arial,sans-serif}
+.field{margin:18px 0 0}
+.primary{border-radius:4px;background:var(--green);color:white;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;width:100%;margin-top:18px;font-size:17px}
+.primary:hover{background:#004e47;color:white;text-decoration:none}
+.primary span{font-size:24px;line-height:20px}
+#actions{margin-top:13px;font-size:14px}
+#reset{color:var(--dim)}
+#result{padding:26px 0 0;overflow-wrap:anywhere;scroll-margin-top:12px;min-height:490px}
+#result:focus{outline:0}
+.kicker{font-size:15px;color:var(--green);font-weight:600;margin-bottom:5px}
+h2 + p{margin-top:9px;color:var(--dim)}
+.examples{margin:25px 0 19px}
+.example,.bookline{border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;width:100%;padding:16px 0}
+.example:last-child,.bookline:last-child{border-bottom:1px solid var(--line)}
+.example span{flex:1;font-size:18px;color:var(--ink);font-weight:600}
+.example small{display:block;margin-top:3px}
+.example b{font-size:20px;font-weight:400;color:var(--green)}
+.example:hover,.bookline:hover{text-decoration:none;background:var(--light)}
+.example:hover span{color:var(--green)}
+.sampleCodes{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:24px}
+.sampleCodes button{font:600 17px Consolas,monospace;border-bottom:1px solid #95c7bf}
+.sampleCodes button:hover{text-decoration:none;border-color:var(--green)}
+.notice{margin:16px 0;padding:14px 18px;font-size:15px;border-left:3px solid #cf7c24;background:#fff7ec;color:#6b390c}
+:is(#result[data-mode=hint],#result[data-mode=diesel]) .notice{background:var(--light);color:var(--ink);border-color:var(--green)}
+:is(#result[data-mode=hint],#result[data-mode=diesel]) .notice button{color:var(--green);border-color:#9fc7bd}
+#result[data-mode=hint] .choices{border-color:#c3dfd8}
+.scope{margin:16px 0 6px;color:var(--dim);font-size:14px}
+.scope button{margin-right:5px;text-decoration:underline;text-underline-offset:3px}
+#vehicleInfo:empty{display:none}
+#vehicleInfo button{font-size:14px}
+.notice button{display:inline-block;margin:8px 18px 0 0;color:#80400f;text-decoration:underline;text-underline-offset:3px}
+.choices{padding-top:12px;margin-top:12px;border-top:1px solid #e6d3bf}
+.choices button{padding:5px 11px;background:white;border:1px solid #d6ba9e;border-radius:5px;text-decoration:none;margin:8px 7px 0 0}
+#result h3+small{display:block;margin-top:6px}
+.list{margin:20px 0 0}
+.hit{border-top:1px solid var(--line)}
+.hit:last-child{border-bottom:1px solid var(--line)}
+.hit summary,.bookline{display:flex;gap:14px;align-items:baseline;color:var(--ink);font-weight:600;list-style:none;padding:15px 0}
+.hit summary::-webkit-details-marker{display:none}
+.hit summary:after{content:'+';color:var(--green);margin-left:auto;font-size:19px}
+.hit[open] summary:after{content:'−'}
+.hit[open] summary{padding-bottom:8px}
+code{white-space:nowrap;flex-shrink:0;font:600 17px/1.4 Consolas,monospace;color:var(--green);letter-spacing:.3px}
+.body{padding:0 0 20px}
+.body p{margin:10px 0}
+.body strong{font-weight:650}
+.body a{font-size:14px}
+.body .small{margin:0 0 14px}
+.hit{font-size:16px}
+.hit summary{font-size:18px}
+.hit code{font-size:19px}
+.body strong{color:#254652}
+.body .source{margin-top:14px}
+.body .source a{font-weight:400}
+@media(min-width:851px) and (max-width:1120px){
+  form{padding:22px 18px}
+  main{gap:4%;grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+}
+.foot{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-size:14px;gap:12px}
+.trace,.compare{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+.trace summary,.compare summary{font-weight:600;color:var(--green)}
+.trace p,.compare p{margin-top:10px}
+.trace h3{margin-top:18px;font-size:16px}
+.trace ol{list-style:none;padding:0;margin:10px 0}
+.trace li{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.trace li:first-child{background:var(--light);color:var(--green);font-weight:600}
+.compare b{display:block}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:30px;padding:20px 0 34px}
+dialog{width:min(580px,94%);border:1px solid var(--line);border-radius:12px;padding:26px;color:var(--ink);max-height:88vh}
+dialog::backdrop{background:#14252573}
+dialog h3{margin:24px 0 9px;color:var(--dim);font-size:16px}
+dialog input{margin:16px 0}
+.bookline{font-size:15px;padding:12px 0;align-items:center}
+#list{max-height:52vh;overflow-y:auto}
+#manual{margin:15px 0;font-size:14px}
+[hidden]{display:none!important}
+select{display:block;color:var(--ink);font:inherit;background:white;width:100%;min-width:0;border:1px solid #a6b6bd;border-radius:4px;padding:11px 9px;text-overflow:ellipsis}
+#carFields{margin-bottom:20px;min-width:0}
+.carLabel{margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.carLabel label{margin:0}
+#manualCar{font-size:14px}
+#carSearch{position:relative}
+#carQuery{padding-right:10px;text-overflow:ellipsis}
+#carList{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(350px,48vh);z-index:3;overflow-y:auto;overscroll-behavior:contain;background:white;border:1px solid #bdcbc6;border-radius:8px;box-shadow:0 12px 30px #173a3421}
+.listTitle{font-size:14px;color:var(--dim);padding:11px 14px;background:var(--light)}
+#carList button{width:100%;display:block;padding:11px 14px;font-size:15px;color:var(--ink);border-top:1px solid var(--line);overflow-wrap:anywhere}
+#carList small{display:block;font-size:13px;margin-top:3px}
+#carList button:hover,#carList .active,#carList [aria-selected=true]{background:var(--light);color:var(--green);text-decoration:none}
+#vehicleInfo{margin:7px 0;display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap}
+#vehicleInfo a{font-size:13px;font-weight:600}
+#manualFields{margin-top:12px}
+#manualFields label{font-size:14px;margin-bottom:5px}
+.vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.vehicle-grid select{font-size:15px;padding:10px 5px}
+.summary{margin:11px 0 15px;font-size:15px;color:var(--dim)}
+.summary span{display:block;font-size:14px}
+.notice p+p{margin-top:8px}
+.bookline small{display:block;font-size:13px;color:var(--orange);margin-top:4px}
+.bookline span{flex:1}
+@media(min-width:851px) and (max-height:820px){
+  main{padding:20px 0}
+  nav{height:54px}
+  form{padding-top:18px;padding-bottom:18px}
+  #result{padding-top:18px}
+  .sub{margin:7px 0 16px}
+  #carFields{margin-bottom:14px}
+  textarea{height:86px}
+  .field{margin-top:14px}
+  #actions{margin-top:10px}
+  .example{padding:13px 0}
+}
+@media(min-width:851px) and (max-width:1050px){#carQuery{font-size:14px}.vehicle-grid select{font-size:13px}}
+@media(max-width:420px){#carQuery{font-size:14px}.vehicle-grid{gap:4px}.vehicle-grid select{font-size:13px}}
+@media(max-width:850px){
+ main{grid-template-columns:1fr;gap:28px;padding-top:16px}
+ .wrap{width:min(640px,92%)}
+ nav{height:60px}nav span,#hotkey{display:none}
+ .logo{font-size:20px}form{padding:19px 16px}
+ .sub{margin:8px 0 17px}
+ #result{min-height:0;padding:0 5px}
+ .sampleCodes{gap:9px 13px}
+ .sampleCodes .muted{flex-basis:100%}
+ .hit summary,.example span{font-size:16px}
+ .primary{margin-top:18px}
+ footer{display:block}footer p+p{margin-top:8px}
+ textarea{min-height:90px;font-size:16px}
+ #actions{justify-content:flex-end}
+ .hit summary{gap:10px}
+}
+@media(max-width:420px){nav button{font-size:13px;gap:5px}.logo{font-size:18px}
+ .wrap{width:94%} .carLabel label{font-size:15px} #manualCar{font-size:13px} .vehicle-grid select{padding:10px 0} .notice{padding:12px}.field small{font-size:12px}dialog{padding:16px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><div class="logo">Мотор<em>Поиск</em></div><span>Volkswagen, Škoda, Audi, SEAT</span>
+<button id="catalog" type="button">Справочник кодов <b id="count"></b></button></nav></header>
+<div class="wrap">
+<main>
+<form id="request" autocomplete="off">
+<h1>Приём автомобиля</h1>
+<p class="sub">Достаточно жалобы или кода со сканера.</p>
+<div id="carFields">
+<div class="row carLabel"><label for="carQuery">Автомобиль и двигатель</label>
+<button type="button" id="manualCar">Ввести вручную</button></div>
+<input type="hidden" id="vehicle">
+<div id="carSearch">
+<input type="search" id="carQuery" role="combobox" maxlength="80" spellcheck="false" aria-expanded="false" aria-controls="carList" aria-autocomplete="list" aria-describedby="vehicleInfo" placeholder="Поло 110, Октавия А7 или CWVA">
+<div id="carList" role="listbox" aria-label="Версии автомобиля" hidden></div></div>
+<div id="manualFields" hidden>
+<label for="carName">Марка, модель и версия</label>
+<input id="carName" maxlength="80" placeholder="Например, Audi A6 3.0 TDI">
+<div class="vehicle-grid">
+<div><label for="fuel">Топливо</label>
+<select id="fuel"><option value="">Не знаю</option><option value="petrol">Бензин</option><option value="diesel">Дизель</option></select></div>
+<div><label for="cylinders">Цилиндры</label>
+<select id="cylinders"><option value="">Не знаю</option></select></div>
+<div><label for="boost">Наддув</label>
+<select id="boost"><option value="">Не знаю</option><option value="none">Нет</option><option value="turbo">Турбо</option></select></div>
+</div></div>
+<div id="vehicleInfo" class="small"></div></div>
+<label for="complaint">Жалоба клиента</label>
+<textarea id="complaint" rows="3" maxlength="800" placeholder="Например, мотор троит при запуске"></textarea>
+<div class="row field"><label for="code">Коды со сканера</label><small>Через пробел или запятую</small></div>
+<input id="code" maxlength="160" placeholder="Например, P0302" spellcheck="false">
+
+<button class="primary" type="submit"><b id="go">Найти совпадения</b><span aria-hidden="true">→</span></button>
+<div class="row" id="actions"><small id="hotkey">Ctrl + Enter для поиска</small><button type="reset" id="reset">Очистить</button></div>
+</form>
+<section id="result" aria-live="polite" tabindex="-1"></section>
+</main>
+<footer><p>Учебный прототип. Причину неисправности подтверждает диагност.</p><p>Работает без интернета и не сохраняет обращения.</p></footer>
+</div>
+<dialog id="book" aria-labelledby="booktitle"><div class="row"><h2 id="booktitle">Справочник</h2><button id="closebook">Закрыть</button></div>
+<p class="muted" id="bookIntro"></p>
+<input id="find" placeholder="Поиск по коду или названию" aria-label="Поиск в справочнике" autocomplete="off"><div id="list"></div></dialog>
+<script>
+'use strict';
+/*ENGINE*/
+/*SERVICE*/
+/*CATALOG*/
+/*VEHICLE*/
+const data=/*PAYLOAD*/;
+const app=createService({prepare,words,codes},data.cards,data.train);
+const $=id=>document.getElementById(id);
+const result=$('result'), complaint=$('complaint'), code=$('code');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const vehicle=$('vehicle'), carQuery=$('carQuery'), menu=$('carList');
+const lookupCars=makeCatalog(data.vehicles);
+let activeRow=-1;
+function closeMenu(){
+  menu.hidden=true;
+  carQuery.setAttribute('aria-expanded','false');
+  carQuery.removeAttribute('aria-activedescendant');
+  activeRow=-1;
+}
+function listCars(){
+  const {rows,approx}=lookupCars(currentCar().id ? currentCar().model : carQuery.value);
+  const title=!rows.length?'Совпадений нет. Уточните ввод или укажите параметры вручную.':
+    (approx?'Похоже, в названии опечатка. ':'')+'Найдено версий — '+rows.length+'. Выберите одну.';
+  menu.innerHTML='<div class="listTitle" role="presentation">'+title+'</div>'+
+    rows.map((v,i)=>'<button type="button" role="option" tabindex="-1" aria-selected="'+(v.id===vehicle.value)+'" id="option'+i+'" data-car="'+esc(v.id)+'">'+
+      esc(vehicleName(v))+'<small>'+esc(vehicleSpecs(v))+(v.codes?' · '+esc(v.codes.join(', ')):'')+'</small></button>').join('');
+  menu.hidden=false;
+  menu.scrollTop=0;
+  activeRow=-1;
+  carQuery.setAttribute('aria-expanded','true');
+  carQuery.removeAttribute('aria-activedescendant');
+}
+function setCar(id){
+  const wasManual=currentCar().manual;
+  vehicle.value=id;
+  const v=currentCar();
+  if(v.manual && !wasManual) {
+    $('carName').value=carQuery.value;
+    for(const k of ['fuel','cylinders','boost']) $(k).value='';
+  }
+  carQuery.value=v.id?vehicleName(v):'';
+  closeMenu();
+  showCar();
+  if(result.dataset.mode) search(true);
+  if(v.manual) $('carName').focus();
+  else if(wasManual) { carQuery.focus();closeMenu(); }
+}
+carQuery.onfocus=()=>{carQuery.select();listCars();};
+carQuery.onclick=e=>{if(menu.hidden && e.target.value) listCars();};
+carQuery.onblur=closeMenu;
+carQuery.oninput=()=>{
+  const hadCar=!!vehicle.value;
+  vehicle.value='';
+  showCar();
+  if(hadCar && result.dataset.mode) search(true);
+  if(carQuery.value.trim()) listCars(); else closeMenu();
+};
+carQuery.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();closeMenu();return;}
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(activeRow>=0) setCar($('option'+activeRow).dataset.car);
+    else listCars();
+    return;
+  }
+  if(!['ArrowDown','ArrowUp'].includes(e.key)) return;
+  e.preventDefault();
+  if(menu.hidden) listCars();
+  const options=menu.querySelectorAll('button');
+  if(!options.length) return;
+  if(activeRow>=0) options[activeRow].classList.remove('active');
+  activeRow=e.key==='ArrowDown'?Math.min(options.length-1,activeRow+1):
+    activeRow<0?options.length-1:Math.max(0,activeRow-1);
+  const b=options[activeRow];
+  b.classList.add('active');
+  carQuery.setAttribute('aria-activedescendant',b.id);
+  b.scrollIntoView({block:'nearest'});
+};
+menu.onmousedown=e=>e.preventDefault();
+menu.onclick=e=>{const b=e.target.closest('button');if(b){setCar(b.dataset.car);carQuery.blur();}};
+$('manualCar').onclick=()=>setCar(currentCar().manual?'':'manual');
+for(const n of [3,4,5,6,8,10,12]) $('cylinders').add(new Option(String(n),String(n)));
+function currentCar() {
+  if(vehicle.value==='manual') return {manual:true,model:$('carName').value.trim(),fuel:$('fuel').value,
+    cylinders:Number($('cylinders').value)||null,boost:$('boost').value};
+  return data.vehicles.find(v=>v.id===vehicle.value)||{};
+}
+function showCar(){
+  const v=currentCar();
+  code.placeholder=v.fuel==='diesel'?'Код из отчёта сканера':'Например, P0302';
+  $('manualFields').hidden=!v.manual;
+  $('carSearch').hidden=!!v.manual;
+  $('manualCar').textContent=v.manual?'К поиску':'Ввести вручную';
+  const info=$('vehicleInfo');
+  if(v.id){
+    const attrs='<span>'+esc(vehicleSpecs(v))+'</span> <a aria-label="Характеристики автомобиля" href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Источник ↗</a>';
+    const codes=v.codes?v.codes.map(c=>'<a href="'+esc(data.engineSources[c])+'" target="_blank" rel="noopener noreferrer">'+esc(c)+'</a>').join(', '):'';
+    info.innerHTML=attrs+(codes?'<span>Возможные коды двигателя — '+codes+'</span>':'');
+  } else info.textContent=v.manual?'Укажите только известные параметры. Название попадёт в заметку.':
+      carQuery.value.trim()?'Выберите версию из списка или очистите поле.':'Можно пропустить, если двигатель неизвестен.';
+}
+function reviewMessage(a) {
+  if (!a.blocked?.length && a.mode!=='review') return '';
+  const items=(a.blocked||[]).map(b=>'<p><b>'+esc(b.id)+'</b> · '+esc(b.why)+'</p>').join('');
+  return '<div class="notice">'+(a.mode==='review'?'':'<strong>Отдельно проверьте</strong>')+
+    (!a.exact&&items?'<p>Поиск по тексту предложил вариант, который не подходит автомобилю.</p>':'')+
+    (a.mode==='review' && a.reason?'<p>'+esc(a.reason)+'</p>':'')+items+
+    '<p>Сверьте версию двигателя и данные обращения.</p>'+
+    '<button data-action="car">Проверить автомобиль</button><button data-action="code">Проверить код</button></div>';
+}
+showCar();
+const samples=[
+ ['На холодную мотор троит','Уточнить номер цилиндра'],
+ ['Ошибка давления топлива в рампе','Сравнить варианты по показаниям давления'],
+ ['Пропуски во втором цилиндре','Найти запись по описанию'],
+ ['Давление наддува ниже нормы','Сравнить ответ для Polo MPI и Polo TSI']
+];
+function start() {
+  code.placeholder=currentCar().fuel==='diesel'?'Код из отчёта сканера':'Например, P0302';
+  delete result.dataset.mode; delete result.dataset.category;
+  result.innerHTML='<h2>Примеры обращений</h2><p>Выберите пример или заполните форму.</p>'+
+    '<div class="examples">'+samples.map(([t,h],i)=>'<button class="example" data-sample="'+i+'"><span>'+t+'<small>'+h+'</small></span><b aria-hidden="true">→</b></button>').join('')+'</div>'+
+    '<div class="sampleCodes"><span class="muted">Подставить код сканера</span>'+
+    ['P0302','P0118','P0299'].map(id=>'<button data-code="'+id+'">'+id+'</button>').join('')+'</div>'+
+    '<p class="muted">В каталоге '+data.vehicles.length+' версии автомобилей VAG. Ищите по модели, мощности или коду двигателя. Для другой версии введите параметры вручную.</p>';
+}
+function change() {
+  complaint.setCustomValidity('');
+  $('go').textContent=code.value.trim()?'Проверить коды':'Найти совпадения';
+  if (!result.querySelector('.examples')) start();
+}
+function guidance(a,v) {
+  if (a.mode==='review') return '';
+  if (a.mode==='diesel') return '<p>'+esc(a.reason)+'</p>'+
+    '<div class="notice"><strong>Что передать диагносту</strong><p>'+esc(a.check)+'</p>'+
+    '<button data-action="code">Ввести код со сканера</button><button data-action="more">Дополнить описание</button></div>';
+  if (a.dieselCode) return (a.reason?'<div class="notice">'+esc(a.reason)+'</div>':'')+
+    '<p class="scope">Справка по введённому коду. У дизеля воспламенение происходит от сжатия. Поддержка кода зависит от блока управления.</p>';
+  if (a.coverage) return '<div class="notice">'+esc(a.reason)+'</div>';
+  if (!complaint.value.trim() && !code.value.trim()) return '<p>Опишите проблему или введите код ошибки. Для начала подойдёт любой из этих двух вариантов.</p><div class="foot"><button data-action="more">Написать жалобу</button><button data-action="code">Ввести код</button></div>';
+  if (a.mode==='matches') return '<p class="muted">Варианты по тексту. Код на автомобиле пока не подтверждён.</p>';
+  if (a.mode==='invalid') return '<div class="notice">'+esc(a.reason)+'<br><button data-action="code">Исправить код</button></div>';
+  if (a.mode==='outside'||a.exact) return a.reason?'<div class="notice">'+esc(a.reason)+'</div>':'';
+  let choices='';
+  if (a.mode==='hint' && a.reason.includes('в каком цилиндре')) {
+    choices='<div class="choices">Выберите номер, только если он известен.'+(!v.cylinders||v.cylinders>4?' Карточки есть для № 1–4.':'')+'<br>'+
+      [1,2,3,4].filter(n=>!v.cylinders||n<=v.cylinders).map(n=>'<button data-add="Цилиндр '+n+'">№ '+n+'</button>').join('')+'</div>';
+  } else if (a.mode==='hint' && a.reason.includes('давление выше')) {
+    choices='<div class="choices">Добавить результат измерения<br>'+
+      '<button data-add="Давление ниже заданного">Ниже нормы</button>'+
+      '<button data-add="Давление выше заданного">Выше нормы</button></div>';
+  }
+  return '<div class="notice"><p>'+esc(a.reason)+'</p>'+
+    '<button data-action="code">Ввести код</button><button data-action="more">Дополнить описание</button>'+choices+'</div>';
+}
+function hitRow(h,i,a) {
+  const c=h.card, suggest=a.mode==='hint';
+  const example=a.exact||!h.example?'': '<p class="small">Похожая фраза из обучения — «'+esc(h.example)+'»</p>';
+  const fix=suggest||!c.fix?'': '<p><strong>Пример исправления после диагностики</strong><br>'+esc(c.fix)+'</p>';
+  const heading=a.conflict?'Как уточнить данные':h.limited?'С чего начать':'Что проверить';
+  return '<details class="hit" '+(!i?'open':'')+'><summary><code>'+c.id+'</code> '+esc(c.title)+'</summary>'+
+    '<div class="body">'+(a.category===c.category?'':'<p class="small">'+esc(c.category)+'</p>')+example+
+    '<p'+(h.limited?' class="limited"':'')+'><strong>'+heading+'</strong><br>'+esc(c.check)+'</p>'+fix+
+    '<div class="source"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Источник в Ross-Tech ↗</a></div></div></details>';
+}
+// Разбор показывает расчёт текущего ответа. Он не меняет прогноз или порядок карточек.
+function explain(a,t) {
+  const block=html=>'<details class="trace"><summary>Как получен ответ</summary>'+html+'</details>';
+  if(a.exact && ['exact','unknown','review'].includes(a.mode))
+    return block('<p>Программа проверила введённые коды по справочнику. Код из отдельного поля имеет приоритет. Если запись найдена, её раздел берётся из карточки. Классификатор и сравнение фраз здесь не нужны.</p><p>Затем правила сверяют известные параметры автомобиля и возможные противоречия в жалобе. Причину поломки устанавливает диагност.</p>');
+  if(a.mode==='diesel') return block('<p>Модель отнесла текст к разделу «'+esc(a.category)+'». В справочнике есть похожие описания, но нет таблицы кодов для каждого дизельного блока управления. Поэтому программа сохраняет симптом и предлагает сверить показания сканера.</p>');
+  if(!t.used || !a.hits.length || a.blocked?.length) return '';
+  const n=x=>x.toFixed(3).replace('.',',');
+  const word=t.words.find(w=>w.length>=4);
+  const parts=word?' Например, у слова «'+esc(word)+'» есть фрагменты '+esc(trigrams([word]).slice(0,6).join(', '))+'. Знаки ^ и $ отмечают границы слова.':'';
+  const first=a.hits[0];
+  const example=first.example?' Ближайшая фраза для этой карточки — «'+esc(first.example)+'».':'';
+  const ranked=t.classes.map(({category,score},i)=>'<li><span>'+esc(category)+'</span><span>'+n(score)+'</span></li>').join('');
+  return block('<h3>1. Какие слова остались</h3><p>'+esc(t.words.join(', ')||'Нет значимых слов')+'.</p>'+
+    (t.features.length?'<p>Правила добавили признаки — '+esc(t.features.join(', '))+'.</p>':'')+
+    '<p>TF-IDF присваивает вес тройкам символов. Редкие в обучении фрагменты получают больший вес.'+parts+'</p>'+
+    '<p>Ненулевых признаков в запросе — '+t.active+' из '+t.size+'. Этот набор чисел используют и классификатор, и поиск.</p>'+
+    '<h3>2. Как выбран раздел</h3><p>Логистическая регрессия научилась взвешивать признаки на '+data.train.length+' примерах. Побеждает раздел с наибольшим баллом. Баллы могут быть отрицательными.</p>'+
+    '<ol>'+ranked+'</ol><h3>3. Как найдена карточка</h3>'+
+    '<p>Поиск отдельно сравнил запрос с учебными фразами по косинусу. Для каждой карточки взял лучший из шести результатов. Затем правила исключили неподходящие варианты.</p>'+
+    '<p>Первое совпадение — <b>'+esc(t.best)+'</b>. Сходство — '+n(t.similarity)+'.'+example+'</p>'+
+    '<p>В выдаче до трёх карточек. Сходство должно быть не ниже 0,19 и не ниже 55 % от лучшего. Для этого запроса граница равна '+n(t.minScore)+' с округлением.</p>'+
+    '<p class="muted">Балл раздела и сходство фраз имеют разные шкалы. Эти числа не показывают вероятность поломки. После поиска программа сверяет сведения о двигателе.</p>');
+}
+function compare(text,a) {
+  if (!text || a.coverage || a.exact || a.blocked?.length || ['invalid','outside','review','diesel'].includes(a.mode)) return '';
+  const row=(name,r)=>'<p><b>'+name+'</b>'+(r.hits.length?
+    esc(r.category)+' · '+r.hits.map(h=>h.card.id).join(', '):'Нет ответа')+'</p>';
+  return '<details class="compare"><summary>Сравнить методы поиска</summary><p class="muted">Только учебное сравнение по тексту до проверки автомобиля.</p>'+
+    row('Совпадение слов',app.analyze(text,'base'))+row('Первая версия',app.analyze(text,'model'))+
+    row('С учётом признаков',a)+(a.tags?.length?'<p>Признаки — '+esc(a.tags.join(', ').replace(/цилиндр(\d)/g,'цилиндр $1'))+'</p>':'')+
+    (a.hits.length?'<p>Сходство с учебными фразами — '+a.hits.map(h=>h.card.id+' ('+h.score.toFixed(2).replace('.',',')+')').join(', ')+'. Это мера близости текста, а не вероятность поломки.</p>':'')+
+    '<p class="muted">Первый метод берёт раздел из ближайшей по словам карточки. В двух других раздел выбирает обученная модель.</p></details>';
+}
+
+function search(stay=false) {
+  if(!stay && !vehicle.value && carQuery.value.trim()) {
+    carQuery.focus();listCars();return;
+  }
+  const text=complaint.value.trim(), field=code.value.trim(), v=currentCar();
+  const trace={};
+  const raw=app.analyze(text,'service',field,trace);
+  const a=v.manual && describe(v.model).foreign
+    ? {mode:'outside',hits:[],reason:'Для автомобиля другой марки проверьте документацию производителя.'}
+    : applyVehicle(raw,v,text);
+  const carSummary= v.id || v.manual ? '<div class="summary">'+esc(vehicleName(v))+
+    '<span>'+esc(vehicleSpecs(v))+'</span></div>':'';
+  const title=!text&&!field?'Пока нет обращения':a.coverage?'Нет карточки для этого цилиндра':{diesel:'Неровная работа дизеля',review:'Проверьте данные автомобиля',empty:'Нужно больше деталей',outside:'Автомобиль вне справочника',invalid:'Проверьте код',
+    unknown:'Код не найден',exact:a.category||'Коды из справочника',hint:'Уточните жалобу',matches:a.category}[a.mode];
+  const label=a.exact?'Поиск по коду':a.mode==='matches'?'Раздел по описанию':'Проверка обращения';
+  const scope=a.hits.length && !a.dieselCode && !a.conflict && !v.id && (!v.fuel || !v.cylinders || !v.boost)
+    ? '<p class="scope"><button data-action="car">Уточнить двигатель</button> Сейчас показаны общие рекомендации.</p>' : '';
+  const list=a.hits.length?'<div class="list">'+a.hits.map((h,i)=>hitRow(h,i,a)).join('')+'</div>':'';
+  const helper=a.coverage?'<p>Сохраните жалобу для диагноста. Сверьте код с документацией этой версии двигателя.</p>':a.mode==='hint'?'<h3>Предварительные варианты</h3><small>Раздел по тексту — '+esc(a.category)+'. Коды не подтверждены.</small>':
+    a.mode==='empty' && text?'<h3>Если сканера нет</h3><p>Уточните, что изменилось после запуска или прогрева. Добавьте наблюдения по конкретному узлу. Например, укажите, есть ли пропуски в определённом цилиндре.</p>':'';
+  if (a.mode==='diesel') code.placeholder='Код из отчёта сканера';
+  result.dataset.mode=a.mode;
+  result.dataset.category=a.category||'OUT';
+  result.innerHTML='<div class="kicker">'+label+'</div><h2>'+esc(title)+'</h2>'+carSummary+reviewMessage(a)+guidance(a,v)+helper+list+scope+
+    (a.hits.length||a.mode==='review'||a.mode==='diesel'||a.coverage?'<div class="foot"><button id="copy">Скопировать заметку</button><span class="muted" id="status">Для передачи диагносту</span></div>':'')+compare(text,a)+explain(a,trace);
+  if ($('copy')) $('copy').onclick=async event=>{
+    const button=event.currentTarget, status=$('status');
+    const note=handoff(a,v,text,field);
+    try {await navigator.clipboard.writeText(note); status.textContent='Заметка скопирована';}
+    catch {
+      if(!button.isConnected) return;
+      status.textContent='Выделите текст и скопируйте вручную';
+      if (!$('manual')) $('copy').parentElement.insertAdjacentHTML('afterend','<textarea aria-label="Заметка" readonly id="manual" rows="6"></textarea>');
+      $('manual').value=note; $('manual').select();
+    }
+  };
+  if (stay) return;
+  if (matchMedia('(max-width:850px)').matches) result.scrollIntoView({block:'start'});
+  else result.focus({preventScroll:true});
+}
+$('request').onsubmit=e=>{e.preventDefault();search();};
+$('request').onreset=()=>{complaint.setCustomValidity('');start();$('go').textContent='Найти совпадения';vehicle.value='';carQuery.value='';closeMenu();showCar();};
+$('request').oninput=e=>{
+  if(e.target===carQuery) return;
+  if(e.target.closest('#carFields')) {
+    showCar();
+    if(result.dataset.mode) search(true);
+  } else change();
+};
+complaint.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();search();}};
+result.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  if (b.dataset.sample!==undefined) {
+    complaint.value=samples[Number(b.dataset.sample)][0];code.value='';change();search();
+  }
+  if (b.dataset.code) {
+    code.value=b.dataset.code;change();search();
+  }
+  if (b.dataset.add) {
+    const next=complaint.value.trim().replace(/[.?!]+$/,'')+'. '+b.dataset.add;
+    if (next.length>complaint.maxLength) {complaint.focus();complaint.setCustomValidity('Сократите текст, чтобы добавить уточнение.');complaint.reportValidity();return;}
+    complaint.value=next;search();
+  }
+  if (b.dataset.action==='car') {
+    const v=currentCar();
+    const target=v.manual?(['fuel','cylinders','boost'].find(k=>!v[k])||'carName'):'carQuery';
+    $(target).focus();
+  }
+  if (b.dataset.action==='code') {code.focus();code.select();}
+  if (b.dataset.action==='more') {
+    code.value=''; change(); complaint.focus();complaint.setSelectionRange(complaint.value.length,complaint.value.length);
+  }
+};
+function catalog() {
+  const v=currentCar();
+  $('bookIntro').textContent=vehicleName(v)+'. Выбор заменит поле кодов и сохранит жалобу.';
+  const q=$('find').value.trim().toLowerCase().replace(/^р(?=\d)/,'p').replaceAll('ё','е');
+  const cats=[...new Set(data.cards.map(c=>c.category))];
+  $('list').innerHTML=cats.map(cat=>{
+    const matches=data.cards.filter(c=>c.category===cat&&(c.id+' '+cat+' '+c.title).toLowerCase().replaceAll('ё','е').includes(q));
+    return matches.length?'<h3>'+esc(cat)+'</h3>'+matches.sort((a,b)=>a.id.localeCompare(b.id)).map(c=>
+      '<button class="bookline" data-id="'+c.id+'"><code>'+c.id+'</code><span>'+esc(c.title)+
+      (exclusion(c.id,v)?'<small>'+esc(exclusion(c.id,v))+'</small>':'')+'</span></button>').join(''):'';
+  }).join('')||'<p>Совпадений нет.</p>';
+}
+$('count').textContent=data.cards.length;
+$('catalog').onclick=()=>{$('find').value='';catalog();$('book').showModal();$('find').focus();};
+$('closebook').onclick=()=>$('book').close();
+$('find').oninput=catalog;
+$('list').onclick=e=>{
+  const b=e.target.closest('button');
+  if (b) {code.value=b.dataset.id;$('book').close();change();search();}
+};
+start();
+</script>
+</body>
+</html>

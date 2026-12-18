@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МоторПоиск · Приём автомобиля</title>
+<style>
+:root{--ink:#172933;--dim:#516472;--green:#00695e;--line:#d5dfe1;--light:#edf6f3;--paper:#f3f6f7;--orange:#904313}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.48 'Segoe UI',Arial,sans-serif;background:white;color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+button,summary,a{cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;padding:0;text-align:left}
+button,a{color:var(--green);font-weight:600}
+a{text-underline-offset:3px}
+button:hover,a:hover,summary:hover{color:#003a34;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #5aaea3;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:clamp(25px,2.2vw,32px);line-height:1.16;font-weight:650;letter-spacing:-.7px}
+h3{font-size:19px;line-height:1.28;font-weight:650}
+.wrap{width:min(1160px,92%);margin:auto}
+header{background:#162e39;color:#fff}
+nav,.row,.logo,.meta{display:flex;align-items:center;gap:14px}
+nav{height:60px}
+.logo{gap:0;letter-spacing:-.7px;font-size:23px;font-weight:700;font-style:italic;line-height:1}
+.logo em{color:#81dbbe;font-style:inherit}
+nav span{padding-left:22px;border-left:1px solid #53656e;margin-left:10px;color:#e3eaed;font-size:15px}
+nav button{margin-left:auto;color:white;display:flex;gap:10px;align-items:center;font-size:15px}
+nav button:hover{color:white}
+nav b{font:600 15px Consolas,monospace;color:#93e5c7}
+main{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);align-items:start;gap:5%;padding:32px 0}
+form{min-width:0;background:var(--paper);padding:26px 30px;border-radius:6px}
+.sub{margin:9px 0 23px;color:var(--dim);font-size:15px}
+.row{justify-content:space-between}
+label{display:block;font-weight:600;margin-bottom:8px}
+small,.small,.muted,.meta,footer{font-size:14px;color:var(--dim);font-weight:400}
+input,textarea{display:block;border:1px solid #a6b6bd;border-radius:4px;width:100%;padding:11px 13px;background:white}
+textarea{resize:vertical;min-height:84px;line-height:1.45;font-size:17px}
+::placeholder{color:#687775;opacity:1}
+input:focus,textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:transparent}
+#code{font:18px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.5px}
+#code::placeholder{text-transform:none;letter-spacing:normal;font:16px 'Segoe UI',Arial,sans-serif}
+.field{margin:18px 0 0}
+.primary{border-radius:4px;background:var(--green);color:white;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;width:100%;margin-top:18px;font-size:17px}
+.primary:hover{background:#004e47;color:white;text-decoration:none}
+.primary span{font-size:24px;line-height:20px}
+#actions{margin-top:13px;font-size:14px}
+#reset{color:var(--dim)}
+#result{padding:26px 0 0;overflow-wrap:anywhere;scroll-margin-top:12px;min-height:490px}
+#result:focus{outline:0}
+.kicker{font-size:15px;color:var(--green);font-weight:600;margin-bottom:5px}
+h2 + p{margin-top:9px;color:var(--dim)}
+.examples{margin:25px 0 19px}
+.example,.bookline{border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;width:100%;padding:16px 0}
+.example:last-child,.bookline:last-child{border-bottom:1px solid var(--line)}
+.example span{flex:1;font-size:18px;color:var(--ink);font-weight:600}
+.example small{display:block;margin-top:3px}
+.example b{font-size:20px;font-weight:400;color:var(--green)}
+.example:hover,.bookline:hover{text-decoration:none;background:var(--light)}
+.example:hover span{color:var(--green)}
+.sampleCodes{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:24px}
+.sampleCodes button{font:600 17px Consolas,monospace;border-bottom:1px solid #95c7bf}
+.sampleCodes button:hover{text-decoration:none;border-color:var(--green)}
+.notice{margin:16px 0;padding:14px 18px;font-size:15px;border-left:3px solid #cf7c24;background:#fff7ec;color:#6b390c}
+:is(#result[data-mode=hint],#result[data-mode=diesel]) .notice{background:var(--light);color:var(--ink);border-color:var(--green)}
+:is(#result[data-mode=hint],#result[data-mode=diesel]) .notice button{color:var(--green);border-color:#9fc7bd}
+#result[data-mode=hint] .choices{border-color:#c3dfd8}
+.scope{margin:16px 0 6px;color:var(--dim);font-size:14px}
+.scope button{margin-right:5px;text-decoration:underline;text-underline-offset:3px}
+#vehicleInfo:empty{display:none}
+#vehicleInfo button{font-size:14px}
+.notice button{display:inline-block;margin:8px 18px 0 0;color:#80400f;text-decoration:underline;text-underline-offset:3px}
+.choices{padding-top:12px;margin-top:12px;border-top:1px solid #e6d3bf}
+.choices button{padding:5px 11px;background:white;border:1px solid #d6ba9e;border-radius:5px;text-decoration:none;margin:8px 7px 0 0}
+#result h3+small{display:block;margin-top:6px}
+.list{margin:20px 0 0}
+.hit{border-top:1px solid var(--line)}
+.hit:last-child{border-bottom:1px solid var(--line)}
+.hit summary,.bookline{display:flex;gap:14px;align-items:baseline;color:var(--ink);font-weight:600;list-style:none;padding:15px 0}
+.hit summary::-webkit-details-marker{display:none}
+.hit summary:after{content:'+';color:var(--green);margin-left:auto;font-size:19px}
+.hit[open] summary:after{content:'−'}
+.hit[open] summary{padding-bottom:8px}
+code{white-space:nowrap;flex-shrink:0;font:600 17px/1.4 Consolas,monospace;color:var(--green);letter-spacing:.3px}
+.body{padding:0 0 20px}
+.body p{margin:10px 0}
+.body strong{font-weight:650}
+.body a{font-size:14px}
+.body .small{margin:0 0 14px}
+.hit{font-size:16px}
+.hit summary{font-size:18px}
+.hit code{font-size:19px}
+.body strong{color:#254652}
+.body .source{margin-top:14px}
+.body .source a{font-weight:400}
+@media(min-width:851px) and (max-width:1120px){
+  form{padding:22px 18px}
+  main{gap:4%;grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+}
+.foot{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-size:14px;gap:12px}
+.trace,.compare{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+.trace summary,.compare summary{font-weight:600;color:var(--green)}
+.trace p,.compare p{margin-top:10px}
+.trace h3{margin-top:18px;font-size:16px}
+.trace ol{list-style:none;padding:0;margin:10px 0}
+.trace li{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.trace li:first-child{background:var(--light);color:var(--green);font-weight:600}
+.compare b{display:block}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:30px;padding:20px 0 34px}
+dialog{width:min(580px,94%);border:1px solid var(--line);border-radius:12px;padding:26px;color:var(--ink);max-height:88vh}
+dialog::backdrop{background:#14252573}
+dialog h3{margin:24px 0 9px;color:var(--dim);font-size:16px}
+dialog input{margin:16px 0}
+.bookline{font-size:15px;padding:12px 0;align-items:center}
+#list{max-height:52vh;overflow-y:auto}
+#manual{margin:15px 0;font-size:14px}
+[hidden]{display:none!important}
+select{display:block;color:var(--ink);font:inherit;background:white;width:100%;min-width:0;border:1px solid #a6b6bd;border-radius:4px;padding:11px 9px;text-overflow:ellipsis}
+#carFields{margin-bottom:20px;min-width:0}
+.carLabel{margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.carLabel label{margin:0}
+#manualCar{font-size:14px}
+#carSearch{position:relative}
+#carQuery{padding-right:10px;text-overflow:ellipsis}
+#carList{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(350px,48vh);z-index:3;overflow-y:auto;overscroll-behavior:contain;background:white;border:1px solid #bdcbc6;border-radius:8px;box-shadow:0 12px 30px #173a3421}
+.listTitle{font-size:14px;color:var(--dim);padding:11px 14px;background:var(--light)}
+#carList button{width:100%;display:block;padding:11px 14px;font-size:15px;color:var(--ink);border-top:1px solid var(--line);overflow-wrap:anywhere}
+#carList small{display:block;font-size:13px;margin-top:3px}
+#carList button:hover,#carList .active,#carList [aria-selected=true]{background:var(--light);color:var(--green);text-decoration:none}
+#vehicleInfo{margin:7px 0;display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap}
+#vehicleInfo a{font-size:13px;font-weight:600}
+#manualFields{margin-top:12px}
+#manualFields label{font-size:14px;margin-bottom:5px}
+.vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.vehicle-grid select{font-size:15px;padding:10px 5px}
+.summary{margin:11px 0 15px;font-size:15px;color:var(--dim)}
+.summary span{display:block;font-size:14px}
+.notice p+p{margin-top:8px}
+.bookline small{display:block;font-size:13px;color:var(--orange);margin-top:4px}
+.bookline span{flex:1}
+@media(min-width:851px) and (max-height:820px){
+  main{padding:20px 0}
+  nav{height:54px}
+  form{padding-top:18px;padding-bottom:18px}
+  #result{padding-top:18px}
+  .sub{margin:7px 0 16px}
+  #carFields{margin-bottom:14px}
+  textarea{height:86px}
+  .field{margin-top:14px}
+  #actions{margin-top:10px}
+  .example{padding:13px 0}
+}
+@media(min-width:851px) and (max-width:1050px){#carQuery{font-size:14px}.vehicle-grid select{font-size:13px}}
+@media(max-width:420px){#carQuery{font-size:14px}.vehicle-grid{gap:4px}.vehicle-grid select{font-size:13px}}
+@media(max-width:850px){
+ main{grid-template-columns:1fr;gap:28px;padding-top:16px}
+ .wrap{width:min(640px,92%)}
+ nav{height:60px}nav span,#hotkey{display:none}
+ .logo{font-size:20px}form{padding:19px 16px}
+ .sub{margin:8px 0 17px}
+ #result{min-height:0;padding:0 5px}
+ .sampleCodes{gap:9px 13px}
+ .sampleCodes .muted{flex-basis:100%}
+ .hit summary,.example span{font-size:16px}
+ .primary{margin-top:18px}
+ footer{display:block}footer p+p{margin-top:8px}
+ textarea{min-height:90px;font-size:16px}
+ #actions{justify-content:flex-end}
+ .hit summary{gap:10px}
+}
+@media(max-width:420px){nav button{font-size:13px;gap:5px}.logo{font-size:18px}
+ .wrap{width:94%} .carLabel label{font-size:15px} #manualCar{font-size:13px} .vehicle-grid select{padding:10px 0} .notice{padding:12px}.field small{font-size:12px}dialog{padding:16px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><div class="logo">Мотор<em>Поиск</em></div><span>Volkswagen, Škoda, Audi, SEAT</span>
+<button id="catalog" type="button">Справочник кодов <b id="count"></b></button></nav></header>
+<div class="wrap">
+<main>
+<form id="request" autocomplete="off">
+<h1>Приём автомобиля</h1>
+<p class="sub">Достаточно жалобы или кода со сканера.</p>
+<div id="carFields">
+<div class="row carLabel"><label for="carQuery">Автомобиль и двигатель</label>
+<button type="button" id="manualCar">Ввести вручную</button></div>
+<input type="hidden" id="vehicle">
+<div id="carSearch">
+<input type="search" id="carQuery" role="combobox" maxlength="80" spellcheck="false" aria-expanded="false" aria-controls="carList" aria-autocomplete="list" aria-describedby="vehicleInfo" placeholder="Поло 110, Октавия А7 или CWVA">
+<div id="carList" role="listbox" aria-label="Версии автомобиля" hidden></div></div>
+<div id="manualFields" hidden>
+<label for="carName">Марка, модель и версия</label>
+<input id="carName" maxlength="80" placeholder="Например, Audi A6 3.0 TDI">
+<div class="vehicle-grid">
+<div><label for="fuel">Топливо</label>
+<select id="fuel"><option value="">Не знаю</option><option value="petrol">Бензин</option><option value="diesel">Дизель</option></select></div>
+<div><label for="cylinders">Цилиндры</label>
+<select id="cylinders"><option value="">Не знаю</option></select></div>
+<div><label for="boost">Наддув</label>
+<select id="boost"><option value="">Не знаю</option><option value="none">Нет</option><option value="turbo">Турбо</option></select></div>
+</div></div>
+<div id="vehicleInfo" class="small"></div></div>
+<label for="complaint">Жалоба клиента</label>
+<textarea id="complaint" rows="3" maxlength="800" placeholder="Например, мотор троит при запуске"></textarea>
+<div class="row field"><label for="code">Коды со сканера</label><small>Через пробел или запятую</small></div>
+<input id="code" maxlength="160" placeholder="Например, P0302" spellcheck="false">
+
+<button class="primary" type="submit"><b id="go">Найти совпадения</b><span aria-hidden="true">→</span></button>
+<div class="row" id="actions"><small id="hotkey">Ctrl + Enter для поиска</small><button type="reset" id="reset">Очистить</button></div>
+</form>
+<section id="result" aria-live="polite" tabindex="-1"></section>
+</main>
+<footer><p>Учебный прототип. Причину неисправности подтверждает диагност.</p><p>Работает без интернета и не сохраняет обращения.</p></footer>
+</div>
+<dialog id="book" aria-labelledby="booktitle"><div class="row"><h2 id="booktitle">Справочник</h2><button id="closebook">Закрыть</button></div>
+<p class="muted" id="bookIntro"></p>
+<input id="find" placeholder="Поиск по коду или названию" aria-label="Поиск в справочнике" autocomplete="off"><div id="list"></div></dialog>
+<script>
+'use strict';
+'use strict';
+// Один движок для показа и оценки. В браузере не нужен сервер.
+const stop = new Set('и в во а на у из за к по то что не с со для под при от о до как это или но я'.split(' '));
+
+function words(text) {
+  return (text.toLowerCase().replaceAll('ё', 'е').match(/[а-яa-z0-9]+/g) || [])
+    .filter(w => !stop.has(w));
+}
+
+function codes(text) {
+  const tokens = text.toUpperCase().replaceAll('Р', 'P').match(/[А-ЯЁA-Z0-9]+/g) || [];
+  return [...new Set(tokens.filter(t => /^[PBCU][0-9A-F]{4}$/.test(t)))];
+}
+
+function trigrams(tokens) {
+  const parts = [];
+  for (const word of tokens) {
+    const w = '^' + word + '$';
+    for (let i = 0; i + 3 <= w.length; i++) parts.push(w.slice(i, i + 3));
+  }
+  return parts;
+}
+
+// Словарь и частоты документов вычисляются только по обучающим текстам.
+function vectorizer(documents) {
+  const vocab = new Map(), df = [];
+  for (const tokens of documents) {
+    for (const g of new Set(trigrams(tokens))) {
+      if (!vocab.has(g)) vocab.set(g, df.push(0) - 1);
+      df[vocab.get(g)]++;
+    }
+  }
+  const idf = df.map(n => 1 + Math.log((1 + documents.length) / (1 + n)));
+  function encode(tokens) {
+    const x = new Map();
+    for (const g of trigrams(tokens)) {
+      const i = vocab.get(g);
+      if (i !== undefined) x.set(i, (x.get(i) || 0) + idf[i]);
+    }
+    const length = Math.sqrt([...x.values()].reduce((sum, v) => sum + v*v, 0));
+    for (const [i, v] of x) x.set(i, v / length);
+    return x;
+  }
+  return {encode, size: vocab.size};
+}
+
+function dot(x, y) {
+  let total = 0;
+  for (const [i, value] of x) total += value * (y.get(i) || 0);
+  return total; // косинус для векторов единичной длины
+}
+
+function jaccard(a, b) {
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared++;
+  return shared / (a.size + b.size - shared || 1);
+}
+
+// В каждом классе своя строка весов. Последний элемент — свободный член.
+function logistic(X, labels, size) {
+  const classes = [...new Set(labels)].sort();
+  const weights = classes.map(() => new Float64Array(size + 1));
+  const grad = weights.map(row => new Float64Array(row.length));
+  function scores(x) {
+    return weights.map(row => {
+      let z = row[size];
+      for (const [i, value] of x) z += row[i] * value;
+      return z;
+    });
+  }
+  for (let step = 0; step < 300; step++) {
+    for (const row of grad) row.fill(0);
+    X.forEach((x, n) => {
+      const z = scores(x), max = Math.max(...z);
+      const exp = z.map(v => Math.exp(v - max));
+      const total = exp.reduce((a,b) => a+b);
+      classes.forEach((name, k) => {
+        const error = exp[k] / total - Number(labels[n] === name);
+        grad[k][size] += error;
+        for (const [i, value] of x) grad[k][i] += error * value;
+      });
+    });
+    weights.forEach((row, k) => {
+      for (let i = 0; i <= size; i++) {
+        const penalty = i === size ? 0 : 0.001 * row[i];
+        row[i] -= 2 * (grad[k][i] / X.length + penalty);
+      }
+    });
+  }
+  return (x, trace) => {
+    const z = scores(x);
+    // В подсказку попадают те же оценки, по которым выбирается раздел.
+    if (trace) trace.classes=classes.map((category,i)=>({category,score:z[i]}))
+      .sort((a,b)=>b.score-a.score);
+    return classes[z.indexOf(Math.max(...z))];
+  };
+}
+
+function prepare(cards, train, tokenize = words) {
+  const byId = new Map(cards.map(c => [c.id, c]));
+  const tokens = train.map(r => tokenize(r.text));
+  const sets = tokens.map(t => new Set(t));
+  const {encode, size} = vectorizer(tokens);
+  const vectors = tokens.map(encode);
+  const predict = logistic(vectors, train.map(r => byId.get(r.card).category), size);
+
+  function rank(text, method, trace) {
+    const terms = tokenize(text);
+    const query = new Set(terms), x = encode(terms);
+    if (trace) Object.assign(trace,{active:x.size,size});
+    const best = new Map();
+    train.forEach((r, i) => {
+      const score = method === 'base' ? jaccard(query, sets[i]) : dot(x, vectors[i]);
+      const old = best.get(r.card);
+      if (score > 0 && (!old || score > old.score))
+        best.set(r.card, {card:byId.get(r.card), example:r.text, score});
+    });
+    const hits = [...best.values()].sort((a,b) =>
+      b.score - a.score || (a.card.id < b.card.id ? -1 : 1));
+    return {hits, category:method === 'base' ? hits[0]?.card.category : predict(x, trace)};
+  }
+  function analyze(text, method, threshold) {
+    const dtc = codes(text);
+    if (dtc.length > 1) return {reason:'multiple', hits:[]};
+    if (dtc.length === 1) {
+      const card = byId.get(dtc[0]);
+      if (!card) return {reason:'unknown', hits:[]};
+      return {exact:true, category:card.category, hits:[{card}]};
+    }
+    const ranked = rank(text, method);
+    const hits = ranked.hits.slice(0,3);
+    const top = hits[0]?.score || 0;
+    if (!top || top < threshold)
+      return {reason:words(text).length ? 'weak' : 'empty', hits:[], top};
+    return {hits, top, category:ranked.category};
+  }
+  return {analyze, rank, size};
+}
+
+if (typeof module !== 'undefined') module.exports = {prepare, words, codes, trigrams, vectorizer, dot, jaccard};
+
+'use strict';
+// Метки дополняют исходный текст одинаково при обучении и при поиске.
+// К каким карточкам относится метка, определяет обучающая выборка.
+function describe(text) {
+  const s = text.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim();
+  const tags = [];
+  const add = name => tags.push(name);
+  const cylinder = /ц[иы]л|горш|свеч|катуш|пр[оа]пус[кч]|восплам|трои/.test(s);
+  const cut = /отключ|отруб|запре|прекра|блокир|отсек/.test(s) && /цилинд|форсунк|впрыск|подач|горш/.test(s);
+  if (cut) add('отключение');
+  if (cylinder || /искр|тряс|колбас|неровн|подтраив|троен|misfire|перебо/.test(s)) add('пропуски');
+  if (/расходом|дмрв|maf|датчик.*воздух|расход.*воздух|масс.*воздух/.test(s)) add('расходомер');
+  if (/обедн|бедн|бедит|смес|подсос/.test(s) && !/богат/.test(s)) add('смесь');
+  if (/над[д]?ув|турб|надув|недо[д]?ув|передув|буст|boost/.test(s)) add('наддув');
+  if (/дтож|g62|датчик.*(темп|антифр| ож(?: |$))|температ.*датчик|минус 40/.test(s)) add('термодатчик');
+  else if (/термост|остыв|прогре|греется|температур.*(мотор|двс|двиг|ож|антифр)|темп.*(двс|мотор)|систем.*охлажд/.test(s)) add('прогрев');
+  if (/вентил|вентел|карлсон|обдув.*радиат/.test(s)) add('вентилятор');
+  if (/помп|(?:^| )циркул|насос.*охлажд|(поток|гоня|ходи).*(жидк|ож|антифриз)|(жидк|ож|антифриз).*(поток|ходит|круг|гоня)/.test(s)) add('циркуляция');
+  if (/лям[б]?д|кислород|зонд|лямб|ламбд/.test(s)) add('лямбда');
+  else if (/катал|нейтрализ|(?:^| )кат(?: |$)/.test(s)) add('катализатор');
+  if (/рецирк|(?:^| )егр|egr|огр.*газ/.test(s)) add('рециркуляция');
+  if (/(?:^| )саж|dpf|дпф|фильтр частиц/.test(s)) add('сажевик');
+  if (/рамп|рейк|n276|тнвд|((давл|датчи|сенсор|регул|клапан).*(топлив|бензин|соляр)|(топлив|бензин|соляр).*(давл|давит|сенсор|регул|датчи|клапан))/.test(s)) {
+    add('топливо');
+    if (/датчик|сенсор/.test(s)) add('сенсор');
+    if (/клапан|регул|n276/.test(s)) add('регулятор');
+  }
+  if (/(тяг[аиу]|не тянет|потер.*мощност|не едет|плохо разгон)/.test(s)) add('тяга');
+  const low = /низк|ниже|недо|мало|мал[ыое]|не хвата|не дует|не набир|пада|упал|паден|просе|не созд|слаб|меньше|заниж/.test(s);
+  const high = /высок|выше|повыше|передув|превыш|завыш|избыт|больше|сильно над|верхне/.test(s);
+  const numbers = [];
+  const numbered = s.replace(/(\d|перв[а-я]*|втор[а-я]*|трет[а-я]*|четверт[а-я]*) и (?=(?:\d|перв|втор|трет|четверт))/, '$1 цилиндр ');
+  if (cylinder) {
+    const ordinals = ['перв|один','втор|два','трет|три','четверт|четыре','пят','шест','седьм','восьм'];
+    ordinals.forEach((root,i) => {
+      const term = '(?:'+(i+1)+'|(?:'+root+')[а-я]*)';
+      const unit = '(?:цил|горш|свеч|катуш)[а-я]*';
+      if (new RegExp('(?:^| )('+term+' (?:[ймя] |ом |ем |ый |ой )?'+unit+'|'+unit+' (?:номер |no |n )?'+term+')(?: |$)').test(numbered)
+        || new RegExp('(?:пропуск|троит|воспламен)[а-я]*(?: зажигания)? (?:по |в )?'+term+'$').test(s))
+        numbers.push(i+1);
+    });
+  }
+  if (/цил[а-я]* (?:номер )?(?:9|1[0-9])(?: |$)|(?:^| )(?:9|1[0-9]) цил/.test(s)) numbers.push(9);
+  const foreign = /тойот|тоет|toyota|nissan|нис[с]?ан|mazda|мазд|хонд|honda|киа|kia |bmw|бмв|лад[аы] |ваз |мерседес|mercedes|хендай|hyundai|форд|ford |рено |renault/.test(s);
+  const other = /(?:^| )шин[аыуе]|колес|масл|рулев|дворник|шарово|подвеск|сцеплен|тормоз|кондиц|печк|климат|акпп|коробк|гур |фреон|омыват|салонн|дисках|аккумул|давлен.*в бак|уров.*топлив|компресси|наружн.*темпер|темпер.*наружн|темпер.*воздух|задн.*лямб|втор.*лямб|после катализ|богат.*смес|смес.*богат/.test(s);
+  const denied = /нет пропуск|пропуск[а-я]* нет|не троит|без пропуск|не тряс|не было пропуск|исчезл[аи]? пропуск/.test(s);
+  const serviceOnly = /сколько стоит|цен[ау] |купить|записа|стоимост|артикул|подберите/.test(s);
+  const direction = low === high ? '' : low ? 'понижение' : 'повышение';
+  const extra = (tags.includes('топливо') || tags.includes('наддув')) && direction ? [direction] : [];
+  return {tags, numbers, direction, foreign, other, denied, serviceOnly,
+    features:[...tags,...extra,...numbers.map(n=>'цилиндр'+n)]};
+}
+
+function createService(lib, cards, train) {
+  const plain = lib.prepare(cards,train);
+  const hybrid = lib.prepare(cards,train,text => [...lib.words(text),...describe(text).features]);
+  const byId = new Map(cards.map(c=>[c.id,c]));
+  const tagsByCard = new Map(cards.map(c=>[c.id, new Set()]));
+  for (const r of train)
+    for (const tag of describe(r.text).tags) tagsByCard.get(r.card).add(tag);
+
+  // Известный код открывает карточку напрямую.
+  function analyze(text, method='service', field='', trace) {
+    if (trace) trace.used=false;
+    const d = describe(text);
+    const reject = (reason,mode='empty') => ({mode,reason,hits:[],tags:d.tags});
+    if (method !== 'service') return plain.analyze(text,method,method==='base' ? 0 : 0.4);
+    if (d.foreign) return reject('Справочник рассчитан на автомобили группы Volkswagen. Для другой марки проверьте документацию производителя.','outside');
+    const inText = lib.codes(text), typed = lib.codes(field);
+    const bad = field.toUpperCase().replaceAll('Р','P').split(/[\s,;/+]+/).filter(t=>t && !typed.includes(t));
+    const malformed = (text.toUpperCase().replaceAll('Р','P').match(/[А-ЯЁA-Z0-9]+/g)||[])
+      .some(t=>/^[PCBU][0-9]/.test(t) && !inText.includes(t));
+    if (bad.length || (!typed.length && malformed))
+      return reject('Проверьте запись кода. Нужна буква и четыре знака, например P0302. Несколько кодов разделите пробелом.','invalid');
+    const requested = typed.length ? typed : inText;
+    if (requested.length) {
+      const hits = requested.filter(id=>byId.has(id)).map(id=>({card:byId.get(id)}));
+      const unknown = requested.filter(id=>!byId.has(id));
+      const warnings = [];
+      const mismatch=typed.length>0 && inText.some(id=>!typed.includes(id));
+      if (mismatch) warnings.push('В описании указаны другие коды. Показаны коды из поля сканера.');
+      if (malformed) warnings.push('В описании есть неполная запись кода.');
+      if (unknown.length) warnings.push('В справочнике отсутствуют '+unknown.join(', ')+'.');
+      const cylinderConflict=d.numbers.length>0 && hits.some(h=>/^P030[1-4]$/.test(h.card.id) && !d.numbers.includes(+h.card.id[4]));
+      if (cylinderConflict)
+        warnings.push('Номер цилиндра в описании и код расходятся. Сверьте запись со сканером.');
+      const pressureConflict=hits.some(({card})=>{
+        const pair=d.tags.includes('наддув') && !d.tags.includes('топливо') ? ['P0299','P0234'] :
+          d.tags.includes('топливо') && !d.tags.includes('наддув') ? ['P0087','P0088'] : [];
+        return d.direction==='повышение' && card.id===pair[0] || d.direction==='понижение' && card.id===pair[1];
+      });
+      if (pressureConflict) warnings.push('Код и описание расходятся по направлению изменения давления. Сверьте показания.');
+      if (d.denied) warnings.push('В описании есть отрицание симптома. Проверьте актуальность кода.');
+      return {hits,mode:hits.length?'exact':'unknown',exact:true,reason:warnings.join(' '),
+        conflict:mismatch || malformed || cylinderConflict || pressureConflict || d.denied,
+        category:hits.length===1 ? hits[0].card.category : undefined};
+    }
+    if (!text.trim()) return reject('Введите жалобу или код из отчёта сканера.');
+    if (d.denied) return reject('В тексте есть отрицание. Оставьте только симптомы, которые наблюдаются сейчас.');
+    if (d.numbers.some(n=>n>4)) return reject('Для отдельных цилиндров в базе есть только номера 1–4. Проверьте код сканера.');
+    if (d.other || d.serviceOnly || !d.tags.length) return reject('По описанию нельзя обоснованно выбрать одну из карточек двигателя. Уточните узел и условия появления ошибки.');
+    const {hits:ranked,category} = hybrid.rank(text,'model',trace);
+    const vague = d.tags.length===1 && d.tags.includes('тяга');
+    if (vague) return reject('Причин потери тяги много. Уточните, когда она возникает, как работает двигатель и что показывает диагностика.');
+    function fits(id) {
+      if (!d.tags.some(t=>t!=='тяга' && tagsByCard.get(id).has(t))) return false;
+      if (d.tags.includes('сенсор') && !tagsByCard.get(id).has('сенсор')) return false;
+      if (d.tags.includes('регулятор') && !tagsByCard.get(id).has('регулятор')) return false;
+      if (/^P030[1-4]$/.test(id)) return d.numbers.includes(+id[4]);
+      if (id==='P0300' && d.numbers.length===1) return false;
+      if (id==='P130A' && !d.tags.includes('отключение')) return false;
+      if (d.direction==='повышение' && ['P0087','P0299'].includes(id)) return false;
+      if (d.direction==='понижение' && ['P0088','P0234'].includes(id)) return false;
+      return true;
+    }
+    const candidates = ranked.filter(h=>fits(h.card.id));
+    const top = candidates[0]?.score || 0;
+    if (top < 0.19) return reject('Совпадение слишком слабое. Добавьте наблюдение мастера или точную формулировку сканера.');
+    const hits = candidates.filter(h=>h.score>=Math.max(0.19,top*0.55)).slice(0,3);
+    if (trace) {
+      trace.used=true;
+      trace.words=lib.words(text);
+      trace.features=d.features;
+      trace.best=hits[0].card.id;
+      trace.similarity=top;
+      trace.minScore=Math.max(0.19,top*0.55);
+    }
+    const reasons = [];
+    if (d.tags.includes('прогрев') && !/долго|не прогре|термост|остыв|пада|пониж|холодн/i.test(text))
+      reasons.push('Уточните характер отклонения температуры и код ошибки.');
+    if (d.numbers.length>1) reasons.push('Указано несколько цилиндров. Сверьте коды каждого из них.');
+    if (d.tags.includes('пропуски') && !d.numbers.length && !d.tags.includes('отключение'))
+      reasons.push('Пока неизвестно, в каком цилиндре есть пропуски. Уточните номер по счётчику пропусков, если он доступен.');
+    if ((d.tags.includes('топливо') || d.tags.includes('наддув')) && !d.direction && !/датчик|клапан|сенсор|регулятор/i.test(text))
+      reasons.push('Уточните, давление выше или ниже заданного.');
+    if (category!==hits[0].card.category) reasons.push('Классификатор и поиск указывают на разные разделы.');
+    if (!reasons.length && hits.length>1 && top-hits[1].score<0.10)
+      reasons.push('У двух вариантов близкие оценки. Одного описания недостаточно, чтобы выбрать между ними.');
+    if (!reasons.length && top<0.48) reasons.push('В обучающих примерах нет достаточно близкой формулировки.');
+    return {hits,top,category,mode:reasons.length?'hint':'matches',reason:reasons.join(' '),tags:d.features};
+  }
+  return {analyze,features:{model:plain.size,service:hybrid.size}};
+}
+if (typeof module !== 'undefined') module.exports = {createService,describe};
+
+'use strict';
+// Ввод мастера сравнивается с полями каталога. Это отдельный поиск, без обучения.
+const modelNames = {
+  polo:'поло', golf:'гольф', jetta:'джетта джета', passat:'пассат пасат', tiguan:'тигуан',
+  touareg:'туарег туарэг', octavia:'октавия октавиа', rapid:'рапид', fabia:'фабия фабиа',
+  karoq:'карок', kodiaq:'кодиак кодьяк кодияк', superb:'суперб', yeti:'йети ети',
+  leon:'леон', a3:'а3', a4:'а4', a6:'а6', q3:'ку3 кью3', q5:'ку5 кью5', rs:'рс rs3 рс3'
+};
+const makes={volkswagen:'фольксваген фольцваген vw фв фольц',skoda:'шкода',audi:'ауди',seat:'сеат'};
+const synonyms = {
+  тси:'tsi', тфси:'tfsi', тди:'tdi', мпи:'mpi',
+  'а7':'a7','а8':'a8','а6':'a6','а4':'a4','а3':'a3','б8':'b8','в8':'b8',
+  'б9':'b9','в9':'b9','с8':'c8','кю5':'q5','кю3':'q3','ку5':'q5','ку3':'q3',
+  'sedan':'седан',liftback:'лифтбек',атмосферник:'атмо',атмосферный:'атмо',
+  бензиновый:'бензин',дизельный:'дизель',турбина:'турбо'
+};
+function catalogWords(query) {
+  const clean=query.toLowerCase().replaceAll('š','s').replaceAll('ё','е')
+    .replace(/(\d),(\d)/g,'$1.$2').replace(/л\.?\s*с\.?|hp\b|ps\b/g,' ')
+    .replace(/(\d+(?:\.\d+)?)\s*(?:л|литр[а-я]*)(?=\s|\.|$)/g,(_,n)=>(n.includes('.')?n:n+'.0')+' ')
+    .replace(/(\d)(?=tfsi|tsi|tdi|mpi|тси|тфси|тди|мпи)/g,'$1 ')
+    .replace(/\b(tsi|tfsi|tdi|mpi)(?=\d)/g,'$1 ')
+    .replace(/(поло|гольф|октавия|тигуан|пассат|golf|octavia|passat|polo|tiguan)(?=\d)/g,'$1 ')
+    .replace(/(?:^|\s)(?:ваг|vag)(?=\s|$)/g,' ')
+    .replace(/без наддува/g,'атмо').replace(/(\d+)\s*цилиндр[а-я]*/g,'цил$1');
+  return (clean.match(/[а-яa-z0-9]+(?:\.\d+)?/g)||[]).map(t=>Object.hasOwn(synonyms,t)?synonyms[t]:t);
+}
+function catalogEntry(v) {
+  const [make,model,gen]=catalogWords(v.model);
+  const names=[model,...modelNames[model].split(' ')];
+  const terms=[make,...makes[make].split(' '),...names,...catalogWords(v.model),...catalogWords(v.engine),
+    String(v.hp),v.fuel==='diesel'?'дизель':'бензин',v.boost==='turbo'?'турбо':'атмо','цил'+v.cylinders,
+    ...(v.codes||[]).map(c=>c.toLowerCase())];
+  const generation=['','i','ii','iii','iv','v','vi','vii'].indexOf(gen);
+  if(generation>0) terms.push(String(generation),'mk'+generation);
+  if(model==='octavia') terms.push(gen==='iii'?'a7':'a8');
+  if(model==='leon') terms.push('5f');
+  if(model==='superb') terms.push('b8');
+  if(model==='polo' && gen==='vi') terms.push('хэтчбек','хетчбек');
+  return {v,terms,names};
+}
+// Только явно упомянутые марки и модели. По словам клиента версия не выбирается.
+function differentVehicle(text,v) {
+  const [make,model]=catalogWords(v.model);
+  const words=catalogWords(text);
+  const other=(dict,current)=>Object.entries(dict).some(([key,aliases])=>
+    key!==current && [key,...aliases.split(' ')].some(word=>words.includes(word)));
+  return other(makes,make) || other(modelNames,model);
+}
+// Одна вставка, удаление, замена или перестановка соседних букв только в названии модели.
+function closeModel(a,b) {
+  if(a.length<5 || b.length<5 || Math.abs(a.length-b.length)>1 || /\d/.test(a+b)) return false;
+  let i=0;
+  while(i<a.length && a[i]===b[i]) i++;
+  if(a.length!==b.length) return a.slice(i+Number(a.length>b.length))===b.slice(i+Number(b.length>a.length));
+  return a.slice(i+1)===b.slice(i+1) ||
+    (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2));
+}
+function makeCatalog(vehicles) {
+  const entries=vehicles.map(catalogEntry);
+  return query=>{
+    const tokens=catalogWords(query);
+    if(query.trim()&&!tokens.length) return {rows:[],approx:false};
+    const matches=({terms},word)=>terms.includes(word) ||
+      (!/\d/.test(word) && word.length>=2 && terms.some(t=>t.startsWith(word)));
+    const direct=entries.filter(e=>tokens.every(t=>matches(e,t)));
+    if(direct.length) return {rows:direct.map(e=>e.v),approx:false};
+    const near=entries.filter(e=>tokens.every(t=>matches(e,t)||e.names.some(name=>closeModel(t,name))));
+    return {rows:near.map(e=>e.v),approx:near.length>0};
+  };
+}
+if(typeof module!=='undefined') module.exports={makeCatalog,catalogWords,differentVehicle};
+
+'use strict';
+
+const otherVehicle = typeof module!=='undefined' ? require('./catalog').differentVehicle : differentVehicle;
+
+// Проверяем уже найденные карточки. Обучение и ранжирование не зависят от автомобиля.
+function vehicleName(v) {
+  if (v.id && v.engine) return v.model+' · '+v.engine+' · '+v.hp+' л. с.';
+  return v.model || (v.manual ? 'Другая версия VAG' : 'Автомобиль не указан');
+}
+function vehicleSpecs(v) {
+  const fuel = {petrol:'Бензин',diesel:'Дизель'}[v.fuel] || 'Топливо не указано';
+  const cylinders = v.cylinders ? v.cylinders+(v.cylinders<=4?' цилиндра':' цилиндров') : 'Число цилиндров неизвестно';
+  const boost = {turbo:'Турбонаддув',none:'Без наддува'}[v.boost] || 'Наддув не уточнён';
+  return [fuel, cylinders, boost].join(' · ');
+}
+
+// Упоминание дизеля ограничивает советы, но не заполняет анкету автомобиля.
+function mentionsDiesel(s) {
+  return /дизел|соляр|tdi\b|diesel|тди(?:[^а-я]|$)/i.test(s);
+}
+
+// Проверяем только явные расхождения. Слова из жалобы не заполняют анкету.
+function vehicleConflict(text,v,exact=false) {
+  const s = ((v.manual?v.model||'':'')+' '+text).toLowerCase().replaceAll('ё','е');
+  if (v.id && otherVehicle(s,v)) {
+    return 'В описании указана другая модель. Сверьте автомобиль в форме и жалобу.';
+  }
+  if ((v.fuel==='petrol' && mentionsDiesel(s)) ||
+      (v.fuel==='diesel' && /бензинов|\b(?:tsi|tfsi|mpi)\b/.test(s)))
+    return 'Тип топлива в описании расходится с выбранным. Уточните двигатель.';
+  if ((v.boost==='turbo' && /атмосферн|без (?:турбины|наддува)/.test(s)) ||
+      (v.boost==='none' && /\b(?:tsi|tdi|tfsi)\b|турбирован/.test(s)))
+    return 'Сведения о наддуве расходятся. Сверьте версию двигателя.';
+  const count = s.match(/(?:^|[^\d])([3-8])(?:[- ]?х)?[- ]?цилиндр(?:ов|овый|овая|овом|ного|ный|ном|ных|ную)(?:[^а-я]|$)/);
+  if (count && v.cylinders && +count[1]!==v.cylinders)
+    return 'Число цилиндров в описании отличается от выбранного. Сверьте данные автомобиля.';
+  if (!exact && v.cylinders) {
+    const n=s.match(/(?:^|[^0-9])([3-8])(?:[- ]?[йм])? *цил(?:\.|индр(?:е|у)?(?:[^а-я]|$)|[^а-я]|$)|цил(?:индр[аеу]?)? *[№#.]? *([3-8])(?!\d)/);
+    if (n && +(n[1]||n[2])>v.cylinders)
+      return 'Указан цилиндр № '+(n[1]||n[2])+', а у выбранного мотора их '+v.cylinders+'. Уточните номер.';
+    if (/(?:^| )\d+ цилиндра(?: |$)/.test(s))
+      return 'Уточните, речь о числе цилиндров или о номере одного из них. Для номера напишите «цилиндр 2».';
+  }
+  return '';
+}
+
+function exclusion(id,v) {
+  if (/^P030[1-4]$/.test(id) && v.cylinders && Number(id[4])>v.cylinders)
+    return 'В этом двигателе '+v.cylinders+' цилиндра. Цилиндра № '+id[4]+' нет.';
+  if (['P0299','P0234'].includes(id) && v.boost==='none')
+    return 'Код относится к наддуву. У выбранного двигателя наддува нет.';
+  if (id==='P2002' && v.fuel==='petrol')
+    return 'В базе есть только пример для дизельного фильтра DPF. Он не подходит выбранному бензиновому мотору.';
+  return '';
+}
+
+const combustionCode=id=>/^P030[0-4]$/.test(id) || id==='P130A';
+
+function dieselGuidance(text) {
+  const cold=/холодн|утром|после ночи|мороз|первом запуске/i.test(text);
+  return 'Уточните, как меняется работа двигателя после прогрева. Попросите диагноста проверить равномерность работы цилиндров и подачу топлива.'+
+    (cold?' При холодном запуске стоит также проверить систему предпускового подогрева.':'');
+}
+
+// Возвращаем новую карточку. Исходные данные общие для всех профилей и не меняются.
+function adaptHit(hit,v,diesel,text) {
+  const c={...hit.card};
+  const id=c.id;
+  const limit=message=>({...hit,example:'',card:{...c,check:message,fix:''},limited:true});
+  if (combustionCode(id)) {
+    if (diesel) {
+      const verify='Сверьте код и его описание с отчётом сканера для конкретного блока управления. ';
+      return limit(verify+(id==='P130A'?'Уточните сопутствующие ошибки и условия отключения цилиндра.':dieselGuidance(text)));
+    }
+    if (!v.fuel || (id!=='P130A' && id!=='P0300' && !v.cylinders)) {
+      if (id==='P130A') return limit(c.check+' Сверьте значение кода для этого блока управления.');
+      if (id==='P0300') return limit('Сравните счётчики пропусков по цилиндрам. Запишите, когда мотор работает неровно и есть ли другие коды.');
+      return limit('Сверьте счётчик пропусков цилиндра № '+id[4]+' с остальными. Запишите, когда растёт счётчик. Если пропуски повторяются, попросите диагноста проверить подачу топлива и компрессию в этом цилиндре.');
+    }
+    if (id==='P130A' && v.id==='octavia-tsi')
+      return limit('На этом моторе есть штатное отключение цилиндров ACT. Уточните, действительно ли сканер зарегистрировал ошибку P130A. Само переключение режима ACT не доказывает неисправность.');
+  }
+  if (['P0299','P0234'].includes(id)) {
+    if (!v.boost) return limit('Уточните, есть ли наддув. На двигателе с наддувом сравните фактическое давление с заданным. Запишите, при какой нагрузке они расходятся.');
+    c.check='Сверить заданное и фактическое давление. Конструкцию системы наддува и порядок проверки уточнить по документации двигателя.';
+    c.fix='Только после подтверждения утечки или сбоя управления устранить выявленный дефект и повторить проверку.';
+  }
+  if (id==='P2002') {
+    if (!v.fuel) return limit('Уточните, установлен ли на машине дизельный фильтр DPF. Если да, попросите диагноста проверить показания датчика давления и состояние фильтра.');
+    c.check='Сначала подтвердить наличие DPF и значение кода для данной версии. '+c.check;
+  }
+  if (id==='P0171' && v.fuel!=='petrol')
+    return limit(v.fuel==='diesel' ? 'Пример относится к бензиновому мотору. Сверьте описание кода с документацией дизельного двигателя.' :
+      'Уточните тип топлива. Для бензинового двигателя стоит проверить герметичность впуска и топливные коррекции.');
+  if (['P0087','P0088','P0191','P2293'].includes(id) && v.engine?.includes('MPI'))
+    return limit('Для этой версии MPI нужно отдельно подтвердить состав топливной системы и значение кода. Схему другого двигателя переносить нельзя.');
+  if (['P0087','P0088','P0191','P2293'].includes(id) && !v.id)
+    return limit('Сверьте тип топливной системы. Если она поддерживает измерение давления в рампе, сравните показания с заданными для этого двигателя. '+(id==='P0191'?'Проверьте сигнал и разъём датчика.':'Запишите отклонение и условия его появления.'));
+  const example=hit.example||'';
+  if ((v.fuel==='diesel' && /бензин|искр|свеч|катуш/i.test(example)) ||
+      (v.fuel==='petrol' && /дизел|соляр/i.test(example)))
+    return {...hit,example:'',card:c};
+  return {...hit,card:c};
+}
+
+function applyVehicle(raw,v={},text='') {
+  if (['outside','invalid'].includes(raw.mode)) return raw;
+  const conflict=vehicleConflict(text,v,raw.exact);
+  const diesel=v.fuel==='diesel' || (!v.fuel && mentionsDiesel((v.manual?v.model||'':'')+' '+text));
+  // Для дизеля оставляем симптом. Номер из справочника показываем только по прямому вводу.
+  if (!conflict && diesel && !raw.exact && raw.hits.some(h=>combustionCode(h.card.id)) &&
+      !raw.hits.some(h=>exclusion(h.card.id,v))) {
+    return {mode:'diesel',category:raw.category,hits:[],
+      reason:'Дизель может работать с перебоями. Топливо воспламеняется от сжатия. По одной жалобе нельзя определить код ошибки.',
+      check:dieselGuidance(text)};
+  }
+  const blocked=[], hits=[];
+  for(const h of raw.hits) {
+    const why=exclusion(h.card.id,v);
+    if(why) blocked.push({id:h.card.id,why});
+    else if (!conflict) {
+      const shown=adaptHit(h,v,diesel,text);
+      if (raw.exact && raw.conflict) {
+        shown.limited=true;
+        shown.card.check='Сверьте жалобу с отчётом сканера. Пока данные расходятся, выбирать исправление рано.';
+        shown.card.fix='';
+      }
+      hits.push(shown);
+    }
+  }
+  if (conflict || (blocked.length && !hits.length))
+    return {hits:[],blocked,mode:'review',reason:[blocked.length?'':conflict,raw.exact?raw.reason:''].filter(Boolean).join(' '),exact:raw.exact};
+  if (!hits.length && v.cylinders && raw.mode==='empty' && raw.reason.includes('номера 1–4'))
+    return {...raw,coverage:true,reason:'В выбранном двигателе '+v.cylinders+' '+(v.cylinders<5?'цилиндра':'цилиндров')+
+      '. В учебной базе есть отдельные карточки только для № 1–4.'};
+  if (!hits.length) return raw;
+  const category=raw.exact && hits.length===1 ? hits[0].card.category : raw.category;
+  return {...raw,hits,category,blocked,dieselCode:diesel && raw.exact && hits.some(h=>combustionCode(h.card.id))};
+}
+
+function handoff(a,v,text,field) {
+  return ['МоторПоиск · '+vehicleName(v),vehicleSpecs(v),
+    text?'Жалоба — '+text:'',field?'Ввод мастера — '+field:'',
+    a.mode==='review'?'Сначала сверить данные автомобиля и обращения.':
+    a.mode==='diesel'?'Неровная работа дизеля. Код не указан.':
+    a.coverage?'Запрос вне справочника.':
+    a.exact?'Справка по введённым кодам. Причина требует проверки.':'Предположения по тексту. Коды не подтверждены.',
+    a.reason,a.check,...(a.blocked||[]).map(b=>'Исключено '+b.id+' · '+b.why),
+    ...a.hits.map(({card:c})=>c.id+' · '+c.title+'\n'+c.check)].filter(Boolean).join('\n');
+}
+
+if(typeof module!=='undefined') module.exports={applyVehicle,exclusion,vehicleSpecs,vehicleName,handoff,vehicleConflict};
+
+const data={"cards":[{"id":"P0300","category":"Пропуски воспламенения","title":"Случайные или множественные пропуски воспламенения","check":"Сверить счётчики пропусков. Проверить свечи, катушки, герметичность впуска и подачу топлива.","fix":"При подтверждённом подсосе восстановить герметичность впуска. При дефекте зажигания устранить его и повторить проверку.","url":"https://wiki.ross-tech.com/wiki/index.php/16684/P0300/000768"},{"id":"P0301","category":"Пропуски воспламенения","title":"Пропуски в первом цилиндре","check":"Уточнить, растёт ли счётчик именно в цилиндре № 1. Сравнить состояние свечи, катушки, форсунки и компрессию с остальными цилиндрами.","fix":"Если проверка локализовала дефект в свече или катушке, заменить неисправную деталь и перепроверить счётчик.","url":"https://wiki.ross-tech.com/wiki/index.php/16685/P0301/000769"},{"id":"P0302","category":"Пропуски воспламенения","title":"Пропуски во втором цилиндре","check":"Проверить счётчик цилиндра № 2, свечу и катушку. Если зажигание исправно, проверить форсунку и компрессию.","fix":"При подтверждённой неисправности катушки заменить её. После ремонта проверить, повторяются ли пропуски.","url":"https://wiki.ross-tech.com/wiki/index.php/16686/P0302/000770"},{"id":"P130A","category":"Пропуски воспламенения","title":"Блок управления отключил цилиндр","check":"Посмотреть сопутствующие ошибки и определить, в каком цилиндре возникли частые пропуски.","fix":"Устранить подтверждённую причину пропусков и проверить работу цилиндра. Само отключение может быть следствием.","url":"https://wiki.ross-tech.com/wiki/index.php/P130A/04874"},{"id":"P0101","category":"Впуск и наддув","title":"Недостоверный сигнал расходомера воздуха","check":"Проверить воздушный фильтр, проводку расходомера и впуск после датчика.","fix":"Если обнаружена негерметичность, устранить её. При плохом контакте восстановить соединение.","url":"https://wiki.ross-tech.com/wiki/index.php/16485/P0101/000257"},{"id":"P0171","category":"Впуск и наддув","title":"Слишком бедная смесь","check":"Уточнить, есть ли лишний воздух во впуске. Проверить расходомер, давление топлива и форсунки.","fix":"Если найден подсос, восстановить герметичность и повторно проверить топливные коррекции.","url":"https://wiki.ross-tech.com/wiki/index.php/16555/P0171/000369"},{"id":"P0299","category":"Впуск и наддув","title":"Давление наддува ниже заданного","check":"Проверить патрубки, управление наддувом и перепускной клапан турбокомпрессора.","fix":"Устранить выявленную утечку воздуха либо неисправность управления. Сам код не подтверждает поломку турбины.","url":"https://wiki.ross-tech.com/wiki/index.php/16683/P0299/000665"},{"id":"P0234","category":"Впуск и наддув","title":"Давление наддува выше предела","check":"Сравнить заданное и фактическое давление. Проверить датчик и клапан управления наддувом.","fix":"Если проверка выявила дефект клапана или датчика, устранить его и проверить регулирование наддува.","url":"https://wiki.ross-tech.com/wiki/index.php/16618/P0234/000564"},{"id":"P0118","category":"Охлаждение","title":"Высокий сигнал датчика температуры охлаждающей жидкости","check":"Проверить проводку и разъём датчика температуры охлаждающей жидкости. Высокий сигнал сам по себе не доказывает перегрев.","fix":"Восстановить повреждённое соединение. Если неисправен сам датчик, заменить его.","url":"https://wiki.ross-tech.com/wiki/index.php/16502/P0118/000280"},{"id":"P2181","category":"Охлаждение","title":"Нарушение работы системы охлаждения двигателя","check":"Сравнить реальные показания температуры с данными датчиков и проверить работу термостата.","fix":"При подтверждённом дефекте термостата заменить его. Повторно проверить прогрев.","url":"https://wiki.ross-tech.com/wiki/index.php/18613/P2181/008577"},{"id":"P0480","category":"Охлаждение","title":"Неисправна цепь вентилятора радиатора","check":"Передать автоэлектрику проверку цепи питания, предохранителей и блока управления вентилятором.","fix":"Устранить подтверждённый дефект проводки или управления и проверить работу вентилятора по регламенту.","url":"https://wiki.ross-tech.com/wiki/index.php/16864/P0480/001152"},{"id":"P00B7","category":"Охлаждение","title":"Недостаточная циркуляция антифриза","check":"Проверить герметичность системы, работу водяного насоса и узла регулирования температуры.","fix":"При обнаружении утечки восстановить герметичность. Замену помпы рассматривать после подтверждения её неисправности.","url":"https://wiki.ross-tech.com/wiki/index.php/P00B7/000183"},{"id":"P0420","category":"Выпуск и экология","title":"Снижена эффективность катализатора","check":"Проверить герметичность впуска и выпуска, сигналы кислородных датчиков и работу катализатора.","fix":"Устранить обнаруженную негерметичность. Решение о замене катализатора принять по результатам диагностики.","url":"https://wiki.ross-tech.com/wiki/index.php/16804/P0420/001056"},{"id":"P0130","category":"Выпуск и экология","title":"Сбой цепи первого лямбда-зонда","check":"Проверить цепь первого датчика кислорода перед катализатором, включая его подогрев.","fix":"Устранить подтверждённую неисправность цепи и проверить сигнал датчика.","url":"https://wiki.ross-tech.com/wiki/index.php/16514/P0130/000304"},{"id":"P0401","category":"Выпуск и экология","title":"Слабый поток рециркуляции выхлопных газов","check":"Проверить загрязнение каналов, работу клапана EGR, разъёмы и проводку.","fix":"При подтверждённом загрязнении очистить систему по регламенту. При дефекте цепи восстановить контакт.","url":"https://wiki.ross-tech.com/wiki/index.php/16785/P0401"},{"id":"P2002","category":"Выпуск и экология","title":"Ошибка сажевого фильтра дизеля","check":"Проверить датчик давления выхлопных газов и состояние сажевого фильтра.","fix":"При подтверждённом дефекте датчика заменить его. Обслуживание фильтра выбрать по заводской документации.","url":"https://wiki.ross-tech.com/wiki/index.php/18434/P2002/008194"},{"id":"P0087","category":"Топливная система","title":"В рампе недостаточное давление топлива","check":"Сравнить требуемое и фактическое давление. Проверить подачу насоса, фильтр и магистрали.","fix":"Устранить найденное ограничение подачи. При подтверждённом засорении заменить фильтр.","url":"https://wiki.ross-tech.com/wiki/index.php/16471/P0087/000135"},{"id":"P0088","category":"Топливная система","title":"В рампе избыточное давление топлива","check":"Проверить показания датчика давления и питание регулирующего клапана.","fix":"Если обнаружена неисправность цепи питания регулятора, восстановить её и перепроверить давление.","url":"https://wiki.ross-tech.com/wiki/index.php/P0088"},{"id":"P0191","category":"Топливная система","title":"Недостоверный сигнал датчика давления топлива","check":"Уточнить уровень топлива. Сравнить показания с контрольным измерением и проверить разъём датчика.","fix":"При плохом контакте восстановить соединение. При подтверждённом дефекте датчика заменить его.","url":"https://wiki.ross-tech.com/wiki/index.php/16575/P0191"},{"id":"P2293","category":"Топливная система","title":"Механический сбой регулятора давления топлива","check":"Проверить расхождение давлений, подачу насоса, фильтр, магистрали и регулирующий узел.","fix":"Устранить найденное ограничение подачи или дефект регулятора. После ремонта сверить давление с заданным.","url":"https://wiki.ross-tech.com/wiki/index.php/18725/P2293/008851"},{"id":"P0303","category":"Пропуски воспламенения","title":"Пропуски в третьем цилиндре","check":"Сверить счётчик пропусков цилиндра № 3. Проверить зажигание, подачу топлива и компрессию в этом цилиндре по документации двигателя.","fix":"Устранить подтверждённую причину. Например, при дефекте свечи заменить её по регламенту и повторно проверить пропуски.","url":"https://wiki.ross-tech.com/wiki/index.php/16687/P0303/000771"},{"id":"P0304","category":"Пропуски воспламенения","title":"Пропуски в четвёртом цилиндре","check":"Сверить счётчик пропусков цилиндра № 4. Проверить зажигание, подачу топлива и компрессию в этом цилиндре по документации двигателя.","fix":"Устранить подтверждённую причину. Например, при дефекте свечи заменить её по регламенту и повторно проверить пропуски.","url":"https://wiki.ross-tech.com/wiki/index.php/16688/P0304/000772"}],"train":[{"id":"L001","card":"P0300","text":"Случайные пропуски воспламенения"},{"id":"L002","card":"P0300","text":"Мотор троит на холостых"},{"id":"L003","card":"P0300","text":"Пропуски зажигания в нескольких цилиндрах"},{"id":"L004","card":"P0300","text":"Двигатель трясет и мигает чек"},{"id":"L005","card":"P0300","text":"Множественные пропуски по разным цилиндрам"},{"id":"L006","card":"P0300","text":"Неровная работа мотора пропуски без номера"},{"id":"L007","card":"P0301","text":"Пропуски зажигания в первом цилиндре"},{"id":"L008","card":"P0301","text":"Перебои в цилиндре 1"},{"id":"L009","card":"P0301","text":"Первый горшок не работает"},{"id":"L010","card":"P0301","text":"Ошибка воспламенения первый цилиндр"},{"id":"L011","card":"P0301","text":"Нет искры на первой свече"},{"id":"L012","card":"P0301","text":"Троит по первому цилиндру"},{"id":"L013","card":"P0302","text":"Пропуски воспламенения во втором цилиндре"},{"id":"L014","card":"P0302","text":"По цилиндру 2 нет искры"},{"id":"L015","card":"P0302","text":"Троит второй горшок"},{"id":"L016","card":"P0302","text":"Вторая свеча с перебоями"},{"id":"L017","card":"P0302","text":"Не работает второй цилиндр"},{"id":"L018","card":"P0302","text":"Пропуск зажигания по второму"},{"id":"L019","card":"P130A","text":"Цилиндр отключен из-за пропусков"},{"id":"L020","card":"P130A","text":"ЭБУ отключил форсунку"},{"id":"L021","card":"P130A","text":"Прекращение подачи топлива в цилиндр"},{"id":"L022","card":"P130A","text":"Блок управления отключает цилиндры"},{"id":"L023","card":"P130A","text":"Сильные пропуски отключена подача"},{"id":"L024","card":"P130A","text":"Запрет впрыска на одном цилиндре"},{"id":"L025","card":"P0101","text":"Неверный сигнал датчика массового расхода воздуха"},{"id":"L026","card":"P0101","text":"Расходомер показывает ерунду"},{"id":"L027","card":"P0101","text":"Неправдоподобные значения ДМРВ"},{"id":"L028","card":"P0101","text":"Датчик воздуха вышел из диапазона"},{"id":"L029","card":"P0101","text":"Ошибка MAF на впуске"},{"id":"L030","card":"P0101","text":"Неправильно измеряет массу воздуха"},{"id":"L031","card":"P0171","text":"Слишком бедная смесь"},{"id":"L032","card":"P0171","text":"Первый ряд обеднение топлива"},{"id":"L033","card":"P0171","text":"Подсос воздуха во впуске"},{"id":"L034","card":"P0171","text":"Смесь беднит коррекции положительные"},{"id":"L035","card":"P0171","text":"В смеси слишком мало бензина"},{"id":"L036","card":"P0171","text":"Много воздуха по коррекции смеси"},{"id":"L037","card":"P0299","text":"Давление наддува слишком низкое"},{"id":"L038","card":"P0299","text":"Недодув турбины"},{"id":"L039","card":"P0299","text":"Турбина не дует на разгоне"},{"id":"L040","card":"P0299","text":"Наддув не набирает заданное давление"},{"id":"L041","card":"P0299","text":"Мало тяги недостаточный наддув"},{"id":"L042","card":"P0299","text":"Турбонаддув ниже нормы"},{"id":"L043","card":"P0234","text":"Избыточное давление наддува"},{"id":"L044","card":"P0234","text":"Турбина передувает"},{"id":"L045","card":"P0234","text":"Наддув выше заданного"},{"id":"L046","card":"P0234","text":"Превышен предел турбонаддува"},{"id":"L047","card":"P0234","text":"Передув турбины при разгоне"},{"id":"L048","card":"P0234","text":"Высокое давление воздуха после турбины"},{"id":"L049","card":"P0118","text":"Сигнал датчика температуры охлаждающей жидкости слишком высокий"},{"id":"L050","card":"P0118","text":"Повышенное напряжение ДТОЖ"},{"id":"L051","card":"P0118","text":"Датчик температуры ОЖ выдает максимум"},{"id":"L052","card":"P0118","text":"На горячую показывает минус 40 по температуре"},{"id":"L053","card":"P0118","text":"Высокий входной сигнал датчика антифриза"},{"id":"L054","card":"P0118","text":"Ошибка цепи температурного датчика G62"},{"id":"L055","card":"P2181","text":"Сбой работы системы охлаждения"},{"id":"L056","card":"P2181","text":"Двигатель долго греется"},{"id":"L057","card":"P2181","text":"Температура мотора падает на скорости"},{"id":"L058","card":"P2181","text":"Не прогревается до рабочей температуры"},{"id":"L059","card":"P2181","text":"Термостат заклинил в открытом положении"},{"id":"L060","card":"P2181","text":"В салоне холодно мотор остывает"},{"id":"L061","card":"P0480","text":"Ошибка цепи вентилятора охлаждения"},{"id":"L062","card":"P0480","text":"Вентилятор радиатора не запускается"},{"id":"L063","card":"P0480","text":"Сбой управления вентилятором номер 1"},{"id":"L064","card":"P0480","text":"Не работает обдув радиатора"},{"id":"L065","card":"P0480","text":"Электрическая неисправность вентилятора"},{"id":"L066","card":"P0480","text":"Вентилятор не крутится при нагреве"},{"id":"L067","card":"P00B7","text":"Недостаточный поток охлаждающей жидкости"},{"id":"L068","card":"P00B7","text":"Слабая циркуляция антифриза"},{"id":"L069","card":"P00B7","text":"Помпа не гоняет жидкость"},{"id":"L070","card":"P00B7","text":"ОЖ плохо циркулирует в системе"},{"id":"L071","card":"P00B7","text":"Низкая производительность насоса охлаждения"},{"id":"L072","card":"P00B7","text":"Антифриз не ходит по кругу"},{"id":"L073","card":"P0420","text":"Эффективность катализатора ниже нормы"},{"id":"L074","card":"P0420","text":"Слабая очистка выхлопа катализатором"},{"id":"L075","card":"P0420","text":"Ошибка каталитического нейтрализатора"},{"id":"L076","card":"P0420","text":"Катализатор банк один неэффективен"},{"id":"L077","card":"P0420","text":"Кат не справляется с выхлопом"},{"id":"L078","card":"P0420","text":"Низкий КПД катализатора"},{"id":"L079","card":"P0130","text":"Неисправность цепи первого датчика кислорода"},{"id":"L080","card":"P0130","text":"Сбой лямбда зонда перед катализатором"},{"id":"L081","card":"P0130","text":"Не работает первая лямбда"},{"id":"L082","card":"P0130","text":"Ошибка переднего кислородного датчика"},{"id":"L083","card":"P0130","text":"Верхняя лямбда не дает сигнал"},{"id":"L084","card":"P0130","text":"Обрыв цепи зонда банк 1 датчик 1"},{"id":"L085","card":"P0401","text":"Недостаточная рециркуляция отработавших газов"},{"id":"L086","card":"P0401","text":"Клапан EGR плохо пропускает"},{"id":"L087","card":"P0401","text":"Слабый поток через ЕГР"},{"id":"L088","card":"P0401","text":"Не хватает выхлопных газов на рециркуляции"},{"id":"L089","card":"P0401","text":"Забит канал EGR"},{"id":"L090","card":"P0401","text":"Малый расход газов через клапан егр"},{"id":"L091","card":"P2002","text":"Неисправен сажевый фильтр"},{"id":"L092","card":"P2002","text":"Горит индикатор DPF"},{"id":"L093","card":"P2002","text":"Ошибка фильтра частиц на дизеле"},{"id":"L094","card":"P2002","text":"Сажевик не работает"},{"id":"L095","card":"P2002","text":"Низкая эффективность сажевого фильтра"},{"id":"L096","card":"P2002","text":"Ругается на фильтр сажи"},{"id":"L097","card":"P0087","text":"Низкое давление топлива в рампе"},{"id":"L098","card":"P0087","text":"Не хватает давления в топливной рейке"},{"id":"L099","card":"P0087","text":"Давление бензина проседает при разгоне"},{"id":"L100","card":"P0087","text":"Слишком мало топлива в рампе"},{"id":"L101","card":"P0087","text":"Падение давления топливной системы"},{"id":"L102","card":"P0087","text":"Рейка давление ниже заданного"},{"id":"L103","card":"P0088","text":"Слишком высокое давление топлива в рампе"},{"id":"L104","card":"P0088","text":"Избыточное давление топливной рейки"},{"id":"L105","card":"P0088","text":"Рампа показывает завышенное давление"},{"id":"L106","card":"P0088","text":"Превышение давления бензина"},{"id":"L107","card":"P0088","text":"В рейке больше давления чем нужно"},{"id":"L108","card":"P0088","text":"Давление топлива выше заданного"},{"id":"L109","card":"P0191","text":"Недостоверный сигнал датчика давления топлива"},{"id":"L110","card":"P0191","text":"Датчик на рампе показывает неправильно"},{"id":"L111","card":"P0191","text":"Ошибка сенсора топливной рейки"},{"id":"L112","card":"P0191","text":"Нелогичные данные по датчику топлива"},{"id":"L113","card":"P0191","text":"Скачут показания датчика давления рампы"},{"id":"L114","card":"P0191","text":"Датчик давления топлива вне диапазона"},{"id":"L115","card":"P2293","text":"Механическая неисправность регулятора давления топлива"},{"id":"L116","card":"P2293","text":"Клапан давления бензина заедает"},{"id":"L117","card":"P2293","text":"Сломался регулятор на топливной рампе"},{"id":"L118","card":"P2293","text":"Ошибка клапана регулировки топлива"},{"id":"L119","card":"P2293","text":"Механический сбой N276"},{"id":"L120","card":"P2293","text":"Регулятор топливного давления зависает"},{"id":"L121","card":"P0303","text":"Пропуски воспламенения в третьем цилиндре"},{"id":"L122","card":"P0303","text":"Отказ цилиндра 3"},{"id":"L123","card":"P0303","text":"Троит третий горшок"},{"id":"L124","card":"P0303","text":"Не работает третий цилиндр"},{"id":"L125","card":"P0303","text":"Нет искры на третьей свече"},{"id":"L126","card":"P0303","text":"Пропуск зажигания по третьему"},{"id":"L127","card":"P0304","text":"Пропуски воспламенения в четвертом цилиндре"},{"id":"L128","card":"P0304","text":"Отказ цилиндра 4"},{"id":"L129","card":"P0304","text":"Троит четвертый горшок"},{"id":"L130","card":"P0304","text":"Не работает четвертый цилиндр"},{"id":"L131","card":"P0304","text":"Нет искры на четвертой свече"},{"id":"L132","card":"P0304","text":"Пропуск зажигания по четвертому"}],"vehicles":[{"id":"polo-mpi","model":"Volkswagen Polo VI","engine":"1.0 MPI","kw":59,"hp":80,"fuel":"petrol","cylinders":3,"boost":"none","edition":2021,"url":"https://www.volkswagen-newsroom.com/en/the-new-polo-world-premiere-7136/economical-and-agile-engines-7140"},{"id":"polo-tsi","model":"Volkswagen Polo VI","engine":"1.0 TSI","kw":70,"hp":95,"fuel":"petrol","cylinders":3,"boost":"turbo","edition":2021,"url":"https://www.volkswagen-newsroom.com/en/the-new-polo-world-premiere-7136/economical-and-agile-engines-7140"},{"id":"octavia-tsi","model":"Škoda Octavia IV","engine":"1.5 TSI","kw":110,"hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","edition":2020,"url":"https://cdn.skoda-storyboard.com/2020/03/TD-OCTAVIA-petrol-diesel-en.pdf"},{"id":"octavia-tdi","model":"Škoda Octavia IV","engine":"2.0 TDI","kw":110,"hp":150,"fuel":"diesel","cylinders":4,"boost":"turbo","edition":2020,"url":"https://cdn.skoda-storyboard.com/2020/03/TD-OCTAVIA-petrol-diesel-en.pdf#page=5"},{"id":"volkswagen-polo-vi-110-10tsi","model":"Volkswagen Polo VI","engine":"1.0 TSI","hp":110,"fuel":"petrol","cylinders":3,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/the-new-polo-world-premiere-7136/economical-and-agile-engines-7140"},{"id":"volkswagen-polo-vi-80-16tdi","model":"Volkswagen Polo VI","engine":"1.6 TDI","hp":80,"fuel":"diesel","cylinders":4,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/the-new-polo-driving-presentation-2574/highly-efficient-mpi-tsi-tgi-tdi-and-dsg-engines-2602"},{"id":"volkswagen-polo-vi-95-16tdi","model":"Volkswagen Polo VI","engine":"1.6 TDI","hp":95,"fuel":"diesel","cylinders":4,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/the-new-polo-driving-presentation-2574/highly-efficient-mpi-tsi-tgi-tdi-and-dsg-engines-2602"},{"id":"volkswagen-polo-liftback-125-14tsi","model":"Volkswagen Polo Лифтбек","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-liftback-110-16mpi","model":"Volkswagen Polo Лифтбек","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-liftback-90-16mpi","model":"Volkswagen Polo Лифтбек","engine":"1.6 MPI","hp":90,"fuel":"petrol","cylinders":4,"boost":"none","url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-sedan-125-14tsi","model":"Volkswagen Polo Седан","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-sedan-85-16mpi","model":"Volkswagen Polo Седан","engine":"1.6 MPI","hp":85,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CFNB"],"url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-sedan-105-16mpi","model":"Volkswagen Polo Седан","engine":"1.6 MPI","hp":105,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CFNA"],"url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-sedan-110-16mpi","model":"Volkswagen Polo Седан","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-polo-sedan-90-16mpi","model":"Volkswagen Polo Седан","engine":"1.6 MPI","hp":90,"fuel":"petrol","cylinders":4,"boost":"none","url":"https://www.drom.ru/catalog/volkswagen/polo/specs/engine_capacity/"},{"id":"volkswagen-golf-vii-105-12tsi","model":"Volkswagen Golf VII","engine":"1.2 TSI","hp":105,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJZA"],"url":"https://www.drom.ru/catalog/volkswagen/golf/specs/engine_capacity/"},{"id":"volkswagen-golf-vii-125-14tsi","model":"Volkswagen Golf VII","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/volkswagen/golf/specs/engine_capacity/"},{"id":"volkswagen-golf-vii-140-14tsi","model":"Volkswagen Golf VII","engine":"1.4 TSI","hp":140,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHPA"],"url":"https://www.drom.ru/catalog/volkswagen/golf/specs/engine_capacity/"},{"id":"volkswagen-golf-vii-150-14tsi","model":"Volkswagen Golf VII","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZEA","CZDA"],"url":"https://www.drom.ru/catalog/volkswagen/golf/specs/engine_capacity/"},{"id":"volkswagen-golf-vii-110-16mpi","model":"Volkswagen Golf VII","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/volkswagen/golf/specs/engine_capacity/"},{"id":"volkswagen-golf-vii-220-20tsi","model":"Volkswagen Golf VII","engine":"2.0 TSI","hp":220,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHHB"],"url":"https://www.drom.ru/catalog/volkswagen/golf/specs/engine_capacity/"},{"id":"volkswagen-passat-b8-125-14tsi","model":"Volkswagen Passat B8","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/volkswagen/passat/specs/engine_capacity/"},{"id":"volkswagen-passat-b8-150-14tsi","model":"Volkswagen Passat B8","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZDA","CZEA"],"url":"https://www.drom.ru/catalog/volkswagen/passat/specs/engine_capacity/"},{"id":"volkswagen-passat-b8-180-18tsi","model":"Volkswagen Passat B8","engine":"1.8 TSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJSA"],"url":"https://www.drom.ru/catalog/volkswagen/passat/specs/engine_capacity/"},{"id":"volkswagen-passat-b8-150-20tdi","model":"Volkswagen Passat B8","engine":"2.0 TDI","hp":150,"fuel":"diesel","cylinders":4,"boost":"turbo","codes":["CRLB"],"url":"https://www.drom.ru/catalog/volkswagen/passat/specs/engine_capacity/"},{"id":"volkswagen-passat-b8-220-20tsi","model":"Volkswagen Passat B8","engine":"2.0 TSI","hp":220,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHHB"],"url":"https://www.drom.ru/catalog/volkswagen/passat/specs/engine_capacity/"},{"id":"volkswagen-jetta-vi-125-14tsi","model":"Volkswagen Jetta VI","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/volkswagen/jetta/specs/engine_capacity/"},{"id":"volkswagen-jetta-vi-150-14tsi","model":"Volkswagen Jetta VI","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZDA"],"url":"https://www.drom.ru/catalog/volkswagen/jetta/specs/engine_capacity/"},{"id":"volkswagen-jetta-vi-85-16mpi","model":"Volkswagen Jetta VI","engine":"1.6 MPI","hp":85,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CFNB"],"url":"https://www.drom.ru/catalog/volkswagen/jetta/specs/engine_capacity/"},{"id":"volkswagen-jetta-vi-105-16mpi","model":"Volkswagen Jetta VI","engine":"1.6 MPI","hp":105,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CFNA"],"url":"https://www.drom.ru/catalog/volkswagen/jetta/specs/engine_capacity/"},{"id":"volkswagen-jetta-vi-110-16mpi","model":"Volkswagen Jetta VI","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/volkswagen/jetta/specs/engine_capacity/"},{"id":"volkswagen-tiguan-ii-125-14tsi","model":"Volkswagen Tiguan II","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/volkswagen/tiguan/specs/engine_capacity/"},{"id":"volkswagen-tiguan-ii-150-14tsi","model":"Volkswagen Tiguan II","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZDA","CZEA"],"url":"https://www.drom.ru/catalog/volkswagen/tiguan/specs/engine_capacity/"},{"id":"volkswagen-tiguan-ii-150-20tdi","model":"Volkswagen Tiguan II","engine":"2.0 TDI","hp":150,"fuel":"diesel","cylinders":4,"boost":"turbo","codes":["DFGA"],"url":"https://www.drom.ru/catalog/volkswagen/tiguan/specs/engine_capacity/"},{"id":"volkswagen-tiguan-ii-180-20tsi","model":"Volkswagen Tiguan II","engine":"2.0 TSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZPA"],"url":"https://www.drom.ru/catalog/volkswagen/tiguan/specs/engine_capacity/"},{"id":"volkswagen-tiguan-ii-220-20tsi","model":"Volkswagen Tiguan II","engine":"2.0 TSI","hp":220,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHHB"],"url":"https://www.drom.ru/catalog/volkswagen/tiguan/specs/engine_capacity/"},{"id":"volkswagen-touareg-iii-231-30tdiv6","model":"Volkswagen Touareg III","engine":"3.0 TDI V6","hp":231,"fuel":"diesel","cylinders":6,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/leading-the-way-the-new-touareg-2405/drive-systems-efficiency-for-business-and-adventure-2440"},{"id":"volkswagen-touareg-iii-286-30tdiv6","model":"Volkswagen Touareg III","engine":"3.0 TDI V6","hp":286,"fuel":"diesel","cylinders":6,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/leading-the-way-the-new-touareg-2405/drive-systems-efficiency-for-business-and-adventure-2440"},{"id":"volkswagen-touareg-iii-340-30tsiv6","model":"Volkswagen Touareg III","engine":"3.0 TSI V6","hp":340,"fuel":"petrol","cylinders":6,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/leading-the-way-the-new-touareg-2405/drive-systems-efficiency-for-business-and-adventure-2440"},{"id":"volkswagen-touareg-iii-421-40tdiv8","model":"Volkswagen Touareg III","engine":"4.0 TDI V8","hp":421,"fuel":"diesel","cylinders":8,"boost":"turbo","url":"https://www.volkswagen-newsroom.com/en/leading-the-way-the-new-touareg-2405/drive-systems-efficiency-for-business-and-adventure-2440"},{"id":"skoda-octavia-iv-150-14tsi","model":"Škoda Octavia IV","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHPA"],"url":"https://www.drom.ru/catalog/skoda/octavia/specs/engine_capacity/"},{"id":"skoda-octavia-iv-110-16mpi","model":"Škoda Octavia IV","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/skoda/octavia/specs/engine_capacity/"},{"id":"skoda-octavia-iv-190-20tsi","model":"Škoda Octavia IV","engine":"2.0 TSI","hp":190,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["DKZA"],"url":"https://www.drom.ru/catalog/skoda/octavia/specs/engine_capacity/"},{"id":"skoda-octavia-iii-150-14tsi","model":"Škoda Octavia III","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZDA","CHPA"],"url":"https://www.drom.ru/catalog/skoda/octavia/specs/engine_capacity/"},{"id":"skoda-octavia-iii-110-16mpi","model":"Škoda Octavia III","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/skoda/octavia/specs/engine_capacity/"},{"id":"skoda-octavia-iii-180-18tsi","model":"Škoda Octavia III","engine":"1.8 TSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJSA","CJSB"],"url":"https://www.drom.ru/catalog/skoda/octavia/specs/engine_capacity/"},{"id":"skoda-rapid-ii-125-14tsi","model":"Škoda Rapid II","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/skoda/rapid/specs/engine_capacity/"},{"id":"skoda-rapid-ii-110-16mpi","model":"Škoda Rapid II","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/skoda/rapid/specs/engine_capacity/"},{"id":"skoda-rapid-ii-90-16mpi","model":"Škoda Rapid II","engine":"1.6 MPI","hp":90,"fuel":"petrol","cylinders":4,"boost":"none","url":"https://www.drom.ru/catalog/skoda/rapid/specs/engine_capacity/"},{"id":"skoda-kodiaq-i-125-14tsi","model":"Škoda Kodiaq I","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/skoda/kodiaq/specs/engine_capacity/"},{"id":"skoda-kodiaq-i-150-14tsi","model":"Škoda Kodiaq I","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZDA","CZEA"],"url":"https://www.drom.ru/catalog/skoda/kodiaq/specs/engine_capacity/"},{"id":"skoda-kodiaq-i-150-20tdi","model":"Škoda Kodiaq I","engine":"2.0 TDI","hp":150,"fuel":"diesel","cylinders":4,"boost":"turbo","codes":["DFGA"],"url":"https://www.drom.ru/catalog/skoda/kodiaq/specs/engine_capacity/"},{"id":"skoda-kodiaq-i-180-20tsi","model":"Škoda Kodiaq I","engine":"2.0 TSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZPA"],"url":"https://www.drom.ru/catalog/skoda/kodiaq/specs/engine_capacity/"},{"id":"skoda-superb-iii-125-14tsi","model":"Škoda Superb III","engine":"1.4 TSI","hp":125,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZCA"],"url":"https://www.drom.ru/catalog/skoda/superb/specs/engine_capacity/"},{"id":"skoda-superb-iii-150-14tsi","model":"Škoda Superb III","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZDA","CZEA"],"url":"https://www.drom.ru/catalog/skoda/superb/specs/engine_capacity/"},{"id":"skoda-superb-iii-180-18tsi","model":"Škoda Superb III","engine":"1.8 TSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJSA"],"url":"https://www.drom.ru/catalog/skoda/superb/specs/engine_capacity/"},{"id":"skoda-superb-iii-190-20tsi","model":"Škoda Superb III","engine":"2.0 TSI","hp":190,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZPB"],"url":"https://www.drom.ru/catalog/skoda/superb/specs/engine_capacity/"},{"id":"skoda-superb-iii-220-20tsi","model":"Škoda Superb III","engine":"2.0 TSI","hp":220,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHHB"],"url":"https://www.drom.ru/catalog/skoda/superb/specs/engine_capacity/"},{"id":"skoda-superb-iii-280-20tsi","model":"Škoda Superb III","engine":"2.0 TSI","hp":280,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJXA"],"url":"https://www.drom.ru/catalog/skoda/superb/specs/engine_capacity/"},{"id":"skoda-karoq-i-150-14tsi","model":"Škoda Karoq I","engine":"1.4 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["DJKA","CZEA"],"url":"https://www.drom.ru/catalog/skoda/karoq/specs/engine_capacity/"},{"id":"skoda-karoq-i-110-16mpi","model":"Škoda Karoq I","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/skoda/karoq/specs/engine_capacity/"},{"id":"skoda-karoq-i-110-10tsi","model":"Škoda Karoq I","engine":"1.0 TSI","hp":110,"fuel":"petrol","cylinders":3,"boost":"turbo","url":"https://cdn.skoda-storyboard.com/2022/03/04_Press_Kit_SKODA_KAROQ_ML_Powertrains.pdf#page=2"},{"id":"skoda-karoq-i-150-15tsi","model":"Škoda Karoq I","engine":"1.5 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","url":"https://cdn.skoda-storyboard.com/2022/03/04_Press_Kit_SKODA_KAROQ_ML_Powertrains.pdf#page=2"},{"id":"skoda-karoq-i-190-20tsi","model":"Škoda Karoq I","engine":"2.0 TSI","hp":190,"fuel":"petrol","cylinders":4,"boost":"turbo","url":"https://cdn.skoda-storyboard.com/2022/03/04_Press_Kit_SKODA_KAROQ_ML_Powertrains.pdf#page=2"},{"id":"skoda-karoq-i-116-20tdi","model":"Škoda Karoq I","engine":"2.0 TDI","hp":116,"fuel":"diesel","cylinders":4,"boost":"turbo","url":"https://cdn.skoda-storyboard.com/2022/03/04_Press_Kit_SKODA_KAROQ_ML_Powertrains.pdf#page=2"},{"id":"skoda-karoq-i-150-20tdi","model":"Škoda Karoq I","engine":"2.0 TDI","hp":150,"fuel":"diesel","cylinders":4,"boost":"turbo","url":"https://cdn.skoda-storyboard.com/2022/03/04_Press_Kit_SKODA_KAROQ_ML_Powertrains.pdf#page=2"},{"id":"skoda-fabia-iv-65-10mpi","model":"Škoda Fabia IV","engine":"1.0 MPI","hp":65,"fuel":"petrol","cylinders":3,"boost":"none","url":"https://www.skoda-storyboard.com/en/press-kits/the-new-skoda-fabia-media-launch-press-kit/engines-wide-range-of-power-outputs-and-lower-fuel-consumption/"},{"id":"skoda-fabia-iv-80-10mpi","model":"Škoda Fabia IV","engine":"1.0 MPI","hp":80,"fuel":"petrol","cylinders":3,"boost":"none","url":"https://www.skoda-storyboard.com/en/press-kits/the-new-skoda-fabia-media-launch-press-kit/engines-wide-range-of-power-outputs-and-lower-fuel-consumption/"},{"id":"skoda-fabia-iv-95-10tsi","model":"Škoda Fabia IV","engine":"1.0 TSI","hp":95,"fuel":"petrol","cylinders":3,"boost":"turbo","url":"https://www.skoda-storyboard.com/en/press-kits/the-new-skoda-fabia-media-launch-press-kit/engines-wide-range-of-power-outputs-and-lower-fuel-consumption/"},{"id":"skoda-fabia-iv-110-10tsi","model":"Škoda Fabia IV","engine":"1.0 TSI","hp":110,"fuel":"petrol","cylinders":3,"boost":"turbo","url":"https://www.skoda-storyboard.com/en/press-kits/the-new-skoda-fabia-media-launch-press-kit/engines-wide-range-of-power-outputs-and-lower-fuel-consumption/"},{"id":"skoda-fabia-iv-150-15tsi","model":"Škoda Fabia IV","engine":"1.5 TSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","url":"https://www.skoda-storyboard.com/en/press-kits/the-new-skoda-fabia-media-launch-press-kit/engines-wide-range-of-power-outputs-and-lower-fuel-consumption/"},{"id":"skoda-yeti-105-12tsi","model":"Škoda Yeti","engine":"1.2 TSI","hp":105,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CBZB"],"url":"https://www.drom.ru/catalog/skoda/yeti/specs/engine_capacity/"},{"id":"skoda-yeti-110-16mpi","model":"Škoda Yeti","engine":"1.6 MPI","hp":110,"fuel":"petrol","cylinders":4,"boost":"none","codes":["CWVA"],"url":"https://www.drom.ru/catalog/skoda/yeti/specs/engine_capacity/"},{"id":"skoda-yeti-152-18tsi","model":"Škoda Yeti","engine":"1.8 TSI","hp":152,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CDAB"],"url":"https://www.drom.ru/catalog/skoda/yeti/specs/engine_capacity/"},{"id":"audi-a3-8v-180-18tfsi","model":"Audi A3 8V","engine":"1.8 TFSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJSA","CJSB"],"url":"https://www.drom.ru/catalog/audi/a3/specs/engine_capacity/"},{"id":"audi-a3-8v-190-20tfsi","model":"Audi A3 8V","engine":"2.0 TFSI","hp":190,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZPB"],"url":"https://www.drom.ru/catalog/audi/a3/specs/engine_capacity/"},{"id":"audi-a4-b9-150-14tfsi","model":"Audi A4 B9","engine":"1.4 TFSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CVNA"],"url":"https://www.drom.ru/catalog/audi/a4/specs/engine_capacity/"},{"id":"audi-a4-b9-190-20tfsi","model":"Audi A4 B9","engine":"2.0 TFSI","hp":190,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CVKB"],"url":"https://www.drom.ru/catalog/audi/a4/specs/engine_capacity/"},{"id":"audi-a4-b9-190-20tdi","model":"Audi A4 B9","engine":"2.0 TDI","hp":190,"fuel":"diesel","cylinders":4,"boost":"turbo","codes":["DETA"],"url":"https://www.drom.ru/catalog/audi/a4/specs/engine_capacity/"},{"id":"audi-a4-b9-249-20tfsi","model":"Audi A4 B9","engine":"2.0 TFSI","hp":249,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CYRB"],"url":"https://www.drom.ru/catalog/audi/a4/specs/engine_capacity/"},{"id":"audi-a6-c8-190-20tdi","model":"Audi A6 C8","engine":"2.0 TDI","hp":190,"fuel":"diesel","cylinders":4,"boost":"turbo","codes":["DFBA"],"url":"https://www.drom.ru/catalog/audi/a6/specs/engine_capacity/"},{"id":"audi-a6-c8-190-20tfsi","model":"Audi A6 C8","engine":"2.0 TFSI","hp":190,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CVKB"],"url":"https://www.drom.ru/catalog/audi/a6/specs/engine_capacity/"},{"id":"audi-a6-c8-249-30tdi","model":"Audi A6 C8","engine":"3.0 TDI","hp":249,"fuel":"diesel","cylinders":6,"boost":"turbo","codes":["DDVE"],"url":"https://www.drom.ru/catalog/audi/a6/specs/engine_capacity/"},{"id":"audi-a6-c8-340-30tfsi","model":"Audi A6 C8","engine":"3.0 TFSI","hp":340,"fuel":"petrol","cylinders":6,"boost":"turbo","codes":["DLZA"],"url":"https://www.drom.ru/catalog/audi/a6/specs/engine_capacity/"},{"id":"audi-q3-8u-150-14tfsi","model":"Audi Q3 8U","engine":"1.4 TFSI","hp":150,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CZEA","CZDA"],"url":"https://www.drom.ru/catalog/audi/q3/specs/engine_capacity/"},{"id":"audi-q5-fy-190-20tdi","model":"Audi Q5 FY","engine":"2.0 TDI","hp":190,"fuel":"diesel","cylinders":4,"boost":"turbo","codes":["DETA"],"url":"https://www.drom.ru/catalog/audi/q5/specs/engine_capacity/"},{"id":"audi-q5-fy-249-20tfsi","model":"Audi Q5 FY","engine":"2.0 TFSI","hp":249,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["DAXB"],"url":"https://www.drom.ru/catalog/audi/q5/specs/engine_capacity/"},{"id":"audi-q5-fy-249-30tdi","model":"Audi Q5 FY","engine":"3.0 TDI","hp":249,"fuel":"diesel","cylinders":6,"boost":"turbo","codes":["CVMD"],"url":"https://www.drom.ru/catalog/audi/q5/specs/engine_capacity/"},{"id":"audi-rs-3-sportback-400-25tfsi","model":"Audi RS 3 Sportback","engine":"2.5 TFSI","hp":400,"fuel":"petrol","cylinders":5,"boost":"turbo","url":"https://uploads.audi-mediacenter.com/system/production/car_motorizations/241/file_en/28776b93cf213d6a3c2e4336e62484200208389e/eTD-Audi-RS3-Sportback-TFSI_240430.pdf?1714635701=&disposition=attachment#page=1"},{"id":"seat-leon-iii-105-12tsi","model":"SEAT Leon III","engine":"1.2 TSI","hp":105,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJZA"],"url":"https://www.drom.ru/catalog/seat/leon/specs/engine_capacity/"},{"id":"seat-leon-iii-140-14tsi","model":"SEAT Leon III","engine":"1.4 TSI","hp":140,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CHPA"],"url":"https://www.drom.ru/catalog/seat/leon/specs/engine_capacity/"},{"id":"seat-leon-iii-180-18tsi","model":"SEAT Leon III","engine":"1.8 TSI","hp":180,"fuel":"petrol","cylinders":4,"boost":"turbo","codes":["CJSA"],"url":"https://www.drom.ru/catalog/seat/leon/specs/engine_capacity/"}],"engineSources":{"CBZB":"https://www.drom.ru/catalog/skoda/engine/cbzb/","CDAB":"https://www.drom.ru/catalog/skoda/engine/cdab/","CFNA":"https://www.drom.ru/catalog/skoda/engine/cfna/","CFNB":"https://www.drom.ru/catalog/volkswagen/engine/cfnb/","CHHB":"https://www.drom.ru/catalog/volkswagen/engine/chhb/","CHPA":"https://www.drom.ru/catalog/skoda/engine/chpa/","CJSA":"https://www.drom.ru/catalog/skoda/engine/cjsa/","CJSB":"https://www.drom.ru/catalog/skoda/engine/cjsb/","CJXA":"https://www.drom.ru/catalog/skoda/engine/cjxa/","CJZA":"https://www.drom.ru/catalog/volkswagen/engine/cjza/","CRLB":"https://www.drom.ru/catalog/volkswagen/engine/crlb/","CVKB":"https://www.drom.ru/catalog/audi/engine/cvkb/","CVMD":"https://www.drom.ru/catalog/audi/engine/cvmd/","CVNA":"https://www.drom.ru/catalog/audi/engine/cvna/","CWVA":"https://www.drom.ru/catalog/volkswagen/engine/cwva/","CYRB":"https://www.drom.ru/catalog/audi/engine/cyrb/","CZCA":"https://www.drom.ru/catalog/volkswagen/engine/czca/","CZDA":"https://www.drom.ru/catalog/volkswagen/engine/czda/","CZEA":"https://www.drom.ru/catalog/volkswagen/engine/czea/","CZPA":"https://www.drom.ru/catalog/volkswagen/engine/czpa/","CZPB":"https://www.drom.ru/catalog/audi/engine/czpb/","DAXB":"https://www.drom.ru/catalog/audi/engine/daxb/","DDVE":"https://www.drom.ru/catalog/audi/engine/ddve/","DETA":"https://www.drom.ru/catalog/audi/engine/deta/","DFBA":"https://www.drom.ru/catalog/audi/engine/dfba/","DFGA":"https://www.drom.ru/catalog/volkswagen/engine/dfga/","DJKA":"https://www.drom.ru/catalog/skoda/engine/djka/","DKZA":"https://www.drom.ru/catalog/skoda/engine/dkza/","DLZA":"https://www.drom.ru/catalog/audi/engine/dlza/"}};
+const app=createService({prepare,words,codes},data.cards,data.train);
+const $=id=>document.getElementById(id);
+const result=$('result'), complaint=$('complaint'), code=$('code');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const vehicle=$('vehicle'), carQuery=$('carQuery'), menu=$('carList');
+const lookupCars=makeCatalog(data.vehicles);
+let activeRow=-1;
+function closeMenu(){
+  menu.hidden=true;
+  carQuery.setAttribute('aria-expanded','false');
+  carQuery.removeAttribute('aria-activedescendant');
+  activeRow=-1;
+}
+function listCars(){
+  const {rows,approx}=lookupCars(currentCar().id ? currentCar().model : carQuery.value);
+  const title=!rows.length?'Совпадений нет. Уточните ввод или укажите параметры вручную.':
+    (approx?'Похоже, в названии опечатка. ':'')+'Найдено версий — '+rows.length+'. Выберите одну.';
+  menu.innerHTML='<div class="listTitle" role="presentation">'+title+'</div>'+
+    rows.map((v,i)=>'<button type="button" role="option" tabindex="-1" aria-selected="'+(v.id===vehicle.value)+'" id="option'+i+'" data-car="'+esc(v.id)+'">'+
+      esc(vehicleName(v))+'<small>'+esc(vehicleSpecs(v))+(v.codes?' · '+esc(v.codes.join(', ')):'')+'</small></button>').join('');
+  menu.hidden=false;
+  menu.scrollTop=0;
+  activeRow=-1;
+  carQuery.setAttribute('aria-expanded','true');
+  carQuery.removeAttribute('aria-activedescendant');
+}
+function setCar(id){
+  const wasManual=currentCar().manual;
+  vehicle.value=id;
+  const v=currentCar();
+  if(v.manual && !wasManual) {
+    $('carName').value=carQuery.value;
+    for(const k of ['fuel','cylinders','boost']) $(k).value='';
+  }
+  carQuery.value=v.id?vehicleName(v):'';
+  closeMenu();
+  showCar();
+  if(result.dataset.mode) search(true);
+  if(v.manual) $('carName').focus();
+  else if(wasManual) { carQuery.focus();closeMenu(); }
+}
+carQuery.onfocus=()=>{carQuery.select();listCars();};
+carQuery.onclick=e=>{if(menu.hidden && e.target.value) listCars();};
+carQuery.onblur=closeMenu;
+carQuery.oninput=()=>{
+  const hadCar=!!vehicle.value;
+  vehicle.value='';
+  showCar();
+  if(hadCar && result.dataset.mode) search(true);
+  if(carQuery.value.trim()) listCars(); else closeMenu();
+};
+carQuery.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();closeMenu();return;}
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(activeRow>=0) setCar($('option'+activeRow).dataset.car);
+    else listCars();
+    return;
+  }
+  if(!['ArrowDown','ArrowUp'].includes(e.key)) return;
+  e.preventDefault();
+  if(menu.hidden) listCars();
+  const options=menu.querySelectorAll('button');
+  if(!options.length) return;
+  if(activeRow>=0) options[activeRow].classList.remove('active');
+  activeRow=e.key==='ArrowDown'?Math.min(options.length-1,activeRow+1):
+    activeRow<0?options.length-1:Math.max(0,activeRow-1);
+  const b=options[activeRow];
+  b.classList.add('active');
+  carQuery.setAttribute('aria-activedescendant',b.id);
+  b.scrollIntoView({block:'nearest'});
+};
+menu.onmousedown=e=>e.preventDefault();
+menu.onclick=e=>{const b=e.target.closest('button');if(b){setCar(b.dataset.car);carQuery.blur();}};
+$('manualCar').onclick=()=>setCar(currentCar().manual?'':'manual');
+for(const n of [3,4,5,6,8,10,12]) $('cylinders').add(new Option(String(n),String(n)));
+function currentCar() {
+  if(vehicle.value==='manual') return {manual:true,model:$('carName').value.trim(),fuel:$('fuel').value,
+    cylinders:Number($('cylinders').value)||null,boost:$('boost').value};
+  return data.vehicles.find(v=>v.id===vehicle.value)||{};
+}
+function showCar(){
+  const v=currentCar();
+  code.placeholder=v.fuel==='diesel'?'Код из отчёта сканера':'Например, P0302';
+  $('manualFields').hidden=!v.manual;
+  $('carSearch').hidden=!!v.manual;
+  $('manualCar').textContent=v.manual?'К поиску':'Ввести вручную';
+  const info=$('vehicleInfo');
+  if(v.id){
+    const attrs='<span>'+esc(vehicleSpecs(v))+'</span> <a aria-label="Характеристики автомобиля" href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Источник ↗</a>';
+    const codes=v.codes?v.codes.map(c=>'<a href="'+esc(data.engineSources[c])+'" target="_blank" rel="noopener noreferrer">'+esc(c)+'</a>').join(', '):'';
+    info.innerHTML=attrs+(codes?'<span>Возможные коды двигателя — '+codes+'</span>':'');
+  } else info.textContent=v.manual?'Укажите только известные параметры. Название попадёт в заметку.':
+      carQuery.value.trim()?'Выберите версию из списка или очистите поле.':'Можно пропустить, если двигатель неизвестен.';
+}
+function reviewMessage(a) {
+  if (!a.blocked?.length && a.mode!=='review') return '';
+  const items=(a.blocked||[]).map(b=>'<p><b>'+esc(b.id)+'</b> · '+esc(b.why)+'</p>').join('');
+  return '<div class="notice">'+(a.mode==='review'?'':'<strong>Отдельно проверьте</strong>')+
+    (!a.exact&&items?'<p>Поиск по тексту предложил вариант, который не подходит автомобилю.</p>':'')+
+    (a.mode==='review' && a.reason?'<p>'+esc(a.reason)+'</p>':'')+items+
+    '<p>Сверьте версию двигателя и данные обращения.</p>'+
+    '<button data-action="car">Проверить автомобиль</button><button data-action="code">Проверить код</button></div>';
+}
+showCar();
+const samples=[
+ ['На холодную мотор троит','Уточнить номер цилиндра'],
+ ['Ошибка давления топлива в рампе','Сравнить варианты по показаниям давления'],
+ ['Пропуски во втором цилиндре','Найти запись по описанию'],
+ ['Давление наддува ниже нормы','Сравнить ответ для Polo MPI и Polo TSI']
+];
+function start() {
+  code.placeholder=currentCar().fuel==='diesel'?'Код из отчёта сканера':'Например, P0302';
+  delete result.dataset.mode; delete result.dataset.category;
+  result.innerHTML='<h2>Примеры обращений</h2><p>Выберите пример или заполните форму.</p>'+
+    '<div class="examples">'+samples.map(([t,h],i)=>'<button class="example" data-sample="'+i+'"><span>'+t+'<small>'+h+'</small></span><b aria-hidden="true">→</b></button>').join('')+'</div>'+
+    '<div class="sampleCodes"><span class="muted">Подставить код сканера</span>'+
+    ['P0302','P0118','P0299'].map(id=>'<button data-code="'+id+'">'+id+'</button>').join('')+'</div>'+
+    '<p class="muted">В каталоге '+data.vehicles.length+' версии автомобилей VAG. Ищите по модели, мощности или коду двигателя. Для другой версии введите параметры вручную.</p>';
+}
+function change() {
+  complaint.setCustomValidity('');
+  $('go').textContent=code.value.trim()?'Проверить коды':'Найти совпадения';
+  if (!result.querySelector('.examples')) start();
+}
+function guidance(a,v) {
+  if (a.mode==='review') return '';
+  if (a.mode==='diesel') return '<p>'+esc(a.reason)+'</p>'+
+    '<div class="notice"><strong>Что передать диагносту</strong><p>'+esc(a.check)+'</p>'+
+    '<button data-action="code">Ввести код со сканера</button><button data-action="more">Дополнить описание</button></div>';
+  if (a.dieselCode) return (a.reason?'<div class="notice">'+esc(a.reason)+'</div>':'')+
+    '<p class="scope">Справка по введённому коду. У дизеля воспламенение происходит от сжатия. Поддержка кода зависит от блока управления.</p>';
+  if (a.coverage) return '<div class="notice">'+esc(a.reason)+'</div>';
+  if (!complaint.value.trim() && !code.value.trim()) return '<p>Опишите проблему или введите код ошибки. Для начала подойдёт любой из этих двух вариантов.</p><div class="foot"><button data-action="more">Написать жалобу</button><button data-action="code">Ввести код</button></div>';
+  if (a.mode==='matches') return '<p class="muted">Варианты по тексту. Код на автомобиле пока не подтверждён.</p>';
+  if (a.mode==='invalid') return '<div class="notice">'+esc(a.reason)+'<br><button data-action="code">Исправить код</button></div>';
+  if (a.mode==='outside'||a.exact) return a.reason?'<div class="notice">'+esc(a.reason)+'</div>':'';
+  let choices='';
+  if (a.mode==='hint' && a.reason.includes('в каком цилиндре')) {
+    choices='<div class="choices">Выберите номер, только если он известен.'+(!v.cylinders||v.cylinders>4?' Карточки есть для № 1–4.':'')+'<br>'+
+      [1,2,3,4].filter(n=>!v.cylinders||n<=v.cylinders).map(n=>'<button data-add="Цилиндр '+n+'">№ '+n+'</button>').join('')+'</div>';
+  } else if (a.mode==='hint' && a.reason.includes('давление выше')) {
+    choices='<div class="choices">Добавить результат измерения<br>'+
+      '<button data-add="Давление ниже заданного">Ниже нормы</button>'+
+      '<button data-add="Давление выше заданного">Выше нормы</button></div>';
+  }
+  return '<div class="notice"><p>'+esc(a.reason)+'</p>'+
+    '<button data-action="code">Ввести код</button><button data-action="more">Дополнить описание</button>'+choices+'</div>';
+}
+function hitRow(h,i,a) {
+  const c=h.card, suggest=a.mode==='hint';
+  const example=a.exact||!h.example?'': '<p class="small">Похожая фраза из обучения — «'+esc(h.example)+'»</p>';
+  const fix=suggest||!c.fix?'': '<p><strong>Пример исправления после диагностики</strong><br>'+esc(c.fix)+'</p>';
+  const heading=a.conflict?'Как уточнить данные':h.limited?'С чего начать':'Что проверить';
+  return '<details class="hit" '+(!i?'open':'')+'><summary><code>'+c.id+'</code> '+esc(c.title)+'</summary>'+
+    '<div class="body">'+(a.category===c.category?'':'<p class="small">'+esc(c.category)+'</p>')+example+
+    '<p'+(h.limited?' class="limited"':'')+'><strong>'+heading+'</strong><br>'+esc(c.check)+'</p>'+fix+
+    '<div class="source"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Источник в Ross-Tech ↗</a></div></div></details>';
+}
+// Разбор показывает расчёт текущего ответа. Он не меняет прогноз или порядок карточек.
+function explain(a,t) {
+  const block=html=>'<details class="trace"><summary>Как получен ответ</summary>'+html+'</details>';
+  if(a.exact && ['exact','unknown','review'].includes(a.mode))
+    return block('<p>Программа проверила введённые коды по справочнику. Код из отдельного поля имеет приоритет. Если запись найдена, её раздел берётся из карточки. Классификатор и сравнение фраз здесь не нужны.</p><p>Затем правила сверяют известные параметры автомобиля и возможные противоречия в жалобе. Причину поломки устанавливает диагност.</p>');
+  if(a.mode==='diesel') return block('<p>Модель отнесла текст к разделу «'+esc(a.category)+'». В справочнике есть похожие описания, но нет таблицы кодов для каждого дизельного блока управления. Поэтому программа сохраняет симптом и предлагает сверить показания сканера.</p>');
+  if(!t.used || !a.hits.length || a.blocked?.length) return '';
+  const n=x=>x.toFixed(3).replace('.',',');
+  const word=t.words.find(w=>w.length>=4);
+  const parts=word?' Например, у слова «'+esc(word)+'» есть фрагменты '+esc(trigrams([word]).slice(0,6).join(', '))+'. Знаки ^ и $ отмечают границы слова.':'';
+  const first=a.hits[0];
+  const example=first.example?' Ближайшая фраза для этой карточки — «'+esc(first.example)+'».':'';
+  const ranked=t.classes.map(({category,score},i)=>'<li><span>'+esc(category)+'</span><span>'+n(score)+'</span></li>').join('');
+  return block('<h3>1. Какие слова остались</h3><p>'+esc(t.words.join(', ')||'Нет значимых слов')+'.</p>'+
+    (t.features.length?'<p>Правила добавили признаки — '+esc(t.features.join(', '))+'.</p>':'')+
+    '<p>TF-IDF присваивает вес тройкам символов. Редкие в обучении фрагменты получают больший вес.'+parts+'</p>'+
+    '<p>Ненулевых признаков в запросе — '+t.active+' из '+t.size+'. Этот набор чисел используют и классификатор, и поиск.</p>'+
+    '<h3>2. Как выбран раздел</h3><p>Логистическая регрессия научилась взвешивать признаки на '+data.train.length+' примерах. Побеждает раздел с наибольшим баллом. Баллы могут быть отрицательными.</p>'+
+    '<ol>'+ranked+'</ol><h3>3. Как найдена карточка</h3>'+
+    '<p>Поиск отдельно сравнил запрос с учебными фразами по косинусу. Для каждой карточки взял лучший из шести результатов. Затем правила исключили неподходящие варианты.</p>'+
+    '<p>Первое совпадение — <b>'+esc(t.best)+'</b>. Сходство — '+n(t.similarity)+'.'+example+'</p>'+
+    '<p>В выдаче до трёх карточек. Сходство должно быть не ниже 0,19 и не ниже 55 % от лучшего. Для этого запроса граница равна '+n(t.minScore)+' с округлением.</p>'+
+    '<p class="muted">Балл раздела и сходство фраз имеют разные шкалы. Эти числа не показывают вероятность поломки. После поиска программа сверяет сведения о двигателе.</p>');
+}
+function compare(text,a) {
+  if (!text || a.coverage || a.exact || a.blocked?.length || ['invalid','outside','review','diesel'].includes(a.mode)) return '';
+  const row=(name,r)=>'<p><b>'+name+'</b>'+(r.hits.length?
+    esc(r.category)+' · '+r.hits.map(h=>h.card.id).join(', '):'Нет ответа')+'</p>';
+  return '<details class="compare"><summary>Сравнить методы поиска</summary><p class="muted">Только учебное сравнение по тексту до проверки автомобиля.</p>'+
+    row('Совпадение слов',app.analyze(text,'base'))+row('Первая версия',app.analyze(text,'model'))+
+    row('С учётом признаков',a)+(a.tags?.length?'<p>Признаки — '+esc(a.tags.join(', ').replace(/цилиндр(\d)/g,'цилиндр $1'))+'</p>':'')+
+    (a.hits.length?'<p>Сходство с учебными фразами — '+a.hits.map(h=>h.card.id+' ('+h.score.toFixed(2).replace('.',',')+')').join(', ')+'. Это мера близости текста, а не вероятность поломки.</p>':'')+
+    '<p class="muted">Первый метод берёт раздел из ближайшей по словам карточки. В двух других раздел выбирает обученная модель.</p></details>';
+}
+
+function search(stay=false) {
+  if(!stay && !vehicle.value && carQuery.value.trim()) {
+    carQuery.focus();listCars();return;
+  }
+  const text=complaint.value.trim(), field=code.value.trim(), v=currentCar();
+  const trace={};
+  const raw=app.analyze(text,'service',field,trace);
+  const a=v.manual && describe(v.model).foreign
+    ? {mode:'outside',hits:[],reason:'Для автомобиля другой марки проверьте документацию производителя.'}
+    : applyVehicle(raw,v,text);
+  const carSummary= v.id || v.manual ? '<div class="summary">'+esc(vehicleName(v))+
+    '<span>'+esc(vehicleSpecs(v))+'</span></div>':'';
+  const title=!text&&!field?'Пока нет обращения':a.coverage?'Нет карточки для этого цилиндра':{diesel:'Неровная работа дизеля',review:'Проверьте данные автомобиля',empty:'Нужно больше деталей',outside:'Автомобиль вне справочника',invalid:'Проверьте код',
+    unknown:'Код не найден',exact:a.category||'Коды из справочника',hint:'Уточните жалобу',matches:a.category}[a.mode];
+  const label=a.exact?'Поиск по коду':a.mode==='matches'?'Раздел по описанию':'Проверка обращения';
+  const scope=a.hits.length && !a.dieselCode && !a.conflict && !v.id && (!v.fuel || !v.cylinders || !v.boost)
+    ? '<p class="scope"><button data-action="car">Уточнить двигатель</button> Сейчас показаны общие рекомендации.</p>' : '';
+  const list=a.hits.length?'<div class="list">'+a.hits.map((h,i)=>hitRow(h,i,a)).join('')+'</div>':'';
+  const helper=a.coverage?'<p>Сохраните жалобу для диагноста. Сверьте код с документацией этой версии двигателя.</p>':a.mode==='hint'?'<h3>Предварительные варианты</h3><small>Раздел по тексту — '+esc(a.category)+'. Коды не подтверждены.</small>':
+    a.mode==='empty' && text?'<h3>Если сканера нет</h3><p>Уточните, что изменилось после запуска или прогрева. Добавьте наблюдения по конкретному узлу. Например, укажите, есть ли пропуски в определённом цилиндре.</p>':'';
+  if (a.mode==='diesel') code.placeholder='Код из отчёта сканера';
+  result.dataset.mode=a.mode;
+  result.dataset.category=a.category||'OUT';
+  result.innerHTML='<div class="kicker">'+label+'</div><h2>'+esc(title)+'</h2>'+carSummary+reviewMessage(a)+guidance(a,v)+helper+list+scope+
+    (a.hits.length||a.mode==='review'||a.mode==='diesel'||a.coverage?'<div class="foot"><button id="copy">Скопировать заметку</button><span class="muted" id="status">Для передачи диагносту</span></div>':'')+compare(text,a)+explain(a,trace);
+  if ($('copy')) $('copy').onclick=async event=>{
+    const button=event.currentTarget, status=$('status');
+    const note=handoff(a,v,text,field);
+    try {await navigator.clipboard.writeText(note); status.textContent='Заметка скопирована';}
+    catch {
+      if(!button.isConnected) return;
+      status.textContent='Выделите текст и скопируйте вручную';
+      if (!$('manual')) $('copy').parentElement.insertAdjacentHTML('afterend','<textarea aria-label="Заметка" readonly id="manual" rows="6"></textarea>');
+      $('manual').value=note; $('manual').select();
+    }
+  };
+  if (stay) return;
+  if (matchMedia('(max-width:850px)').matches) result.scrollIntoView({block:'start'});
+  else result.focus({preventScroll:true});
+}
+$('request').onsubmit=e=>{e.preventDefault();search();};
+$('request').onreset=()=>{complaint.setCustomValidity('');start();$('go').textContent='Найти совпадения';vehicle.value='';carQuery.value='';closeMenu();showCar();};
+$('request').oninput=e=>{
+  if(e.target===carQuery) return;
+  if(e.target.closest('#carFields')) {
+    showCar();
+    if(result.dataset.mode) search(true);
+  } else change();
+};
+complaint.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();search();}};
+result.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  if (b.dataset.sample!==undefined) {
+    complaint.value=samples[Number(b.dataset.sample)][0];code.value='';change();search();
+  }
+  if (b.dataset.code) {
+    code.value=b.dataset.code;change();search();
+  }
+  if (b.dataset.add) {
+    const next=complaint.value.trim().replace(/[.?!]+$/,'')+'. '+b.dataset.add;
+    if (next.length>complaint.maxLength) {complaint.focus();complaint.setCustomValidity('Сократите текст, чтобы добавить уточнение.');complaint.reportValidity();return;}
+    complaint.value=next;search();
+  }
+  if (b.dataset.action==='car') {
+    const v=currentCar();
+    const target=v.manual?(['fuel','cylinders','boost'].find(k=>!v[k])||'carName'):'carQuery';
+    $(target).focus();
+  }
+  if (b.dataset.action==='code') {code.focus();code.select();}
+  if (b.dataset.action==='more') {
+    code.value=''; change(); complaint.focus();complaint.setSelectionRange(complaint.value.length,complaint.value.length);
+  }
+};
+function catalog() {
+  const v=currentCar();
+  $('bookIntro').textContent=vehicleName(v)+'. Выбор заменит поле кодов и сохранит жалобу.';
+  const q=$('find').value.trim().toLowerCase().replace(/^р(?=\d)/,'p').replaceAll('ё','е');
+  const cats=[...new Set(data.cards.map(c=>c.category))];
+  $('list').innerHTML=cats.map(cat=>{
+    const matches=data.cards.filter(c=>c.category===cat&&(c.id+' '+cat+' '+c.title).toLowerCase().replaceAll('ё','е').includes(q));
+    return matches.length?'<h3>'+esc(cat)+'</h3>'+matches.sort((a,b)=>a.id.localeCompare(b.id)).map(c=>
+      '<button class="bookline" data-id="'+c.id+'"><code>'+c.id+'</code><span>'+esc(c.title)+
+      (exclusion(c.id,v)?'<small>'+esc(exclusion(c.id,v))+'</small>':'')+'</span></button>').join(''):'';
+  }).join('')||'<p>Совпадений нет.</p>';
+}
+$('count').textContent=data.cards.length;
+$('catalog').onclick=()=>{$('find').value='';catalog();$('book').showModal();$('find').focus();};
+$('closebook').onclick=()=>$('book').close();
+$('find').oninput=catalog;
+$('list').onclick=e=>{
+  const b=e.target.closest('button');
+  if (b) {code.value=b.dataset.id;$('book').close();change();search();}
+};
+start();
+</script>
+</body>
+</html>

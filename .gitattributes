@@ -1,0 +1,2 @@
+* text=auto eol=lf
+results/*.tsv whitespace=-blank-at-eol
